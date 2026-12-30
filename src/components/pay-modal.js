@@ -60,7 +60,7 @@ export default function PayModal({ request: r, onClose, onSaved }) {
         </Field>
         <PhotoInput label={account?.jenis === 'bank' ? 'Bukti transfer' : 'Bukti (opsional)'} files={files} onChange={setFiles} />
         <Notice>{error || (accounts.error && 'Rekening gagal dimuat. Tutup, lalu coba lagi.')}</Notice>
-        <Button type="submit" variant="accent" busy={busy} disabled={short}>
+        <Button needsOnline type="submit" variant="accent" busy={busy} disabled={short}>
           <Banknote className="size-5" aria-hidden="true" />
           Cairkan
         </Button>

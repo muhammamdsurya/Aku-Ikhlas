@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/fix-export.js",
+    "build": "next build && node scripts/fix-export.js && node scripts/write-sw.js",
     "lint": "eslint .",
     "test:db": "node --test --test-concurrency=3 \"tests/db/!(notifications).test.js\" && node --test tests/db/notifications.test.js",
     "test:e2e": "playwright test",

@@ -75,11 +75,11 @@ function DecideAllocation({ id, onDone }) {
     <>
       <Notice>{error}</Notice>
       <Pair>
-        <Button variant="danger" disabled={busy} onClick={() => decide('tolak')}>
+        <Button needsOnline variant="danger" disabled={busy} onClick={() => decide('tolak')}>
           <X className="size-5" aria-hidden="true" />
           Tolak
         </Button>
-        <Button busy={busy} onClick={() => decide('setuju')}>
+        <Button needsOnline busy={busy} onClick={() => decide('setuju')}>
           <Check className="size-5" aria-hidden="true" />
           Setuju
         </Button>

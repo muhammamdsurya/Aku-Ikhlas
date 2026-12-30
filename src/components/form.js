@@ -2,6 +2,7 @@
 import { cloneElement, useEffect, useId, useRef } from 'react'
 import { CircleAlert, LoaderCircle, X } from 'lucide-react'
 import { maskMoney, parseMoney } from '@/lib/format'
+import { useOnline } from '@/lib/online'
 
 export const inputClass =
   'h-12 w-full rounded-tombol border border-gray-400 bg-white px-3.5 text-base transition-colors focus:border-utama disabled:border-gray-200 disabled:bg-gray-100'
@@ -64,11 +65,13 @@ const VARIANTS = {
   plain: 'text-utama hover:bg-utama-muda/50',
   danger: 'text-bahaya hover:bg-red-50',
 }
-export function Button({ variant = 'primary', busy = false, disabled, className = '', children, ...props }) {
+/** needsOnline: approvals, verification and payouts wait for the internet (PW-4). */
+export function Button({ variant = 'primary', busy = false, disabled, needsOnline = false, className = '', children, ...props }) {
+  const online = useOnline()
   return (
     <button
       type="button"
-      disabled={busy || disabled}
+      disabled={busy || disabled || (needsOnline && !online)}
       aria-busy={busy}
       className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-tombol px-5 font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-60 [&>svg]:shrink-0 ${VARIANTS[variant]} ${className}`}
       {...props}

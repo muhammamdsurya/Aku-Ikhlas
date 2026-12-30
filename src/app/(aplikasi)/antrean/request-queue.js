@@ -61,7 +61,7 @@ export default function RequestQueue({ status, onChange }) {
                 <Attachments source="pengajuan" id={r.id} title="Lampiran" />
                 <FundCheck request={r} value={r.nilai} />
                 {status === 'disetujui' ? (
-                  <Button variant="accent" onClick={() => setPaying(r)}>
+                  <Button needsOnline variant="accent" onClick={() => setPaying(r)}>
                     <Banknote className="size-5" aria-hidden="true" />
                     Cairkan
                   </Button>

@@ -93,11 +93,11 @@ export default function LpjReview({ request: r, decide, onDone }) {
           )}
           <Notice>{error}</Notice>
           <Pair>
-            <Button variant="soft" disabled={busy} onClick={() => setReturning(true)}>
+            <Button needsOnline variant="soft" disabled={busy} onClick={() => setReturning(true)}>
               <Undo2 className="size-5" aria-hidden="true" />
               Kembalikan
             </Button>
-            <Button type="submit" busy={busy}>
+            <Button needsOnline type="submit" busy={busy}>
               <Check className="size-5" aria-hidden="true" />
               Terima
             </Button>

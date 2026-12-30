@@ -3,6 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, Banknote, ClipboardCheck, DatabaseBackup, 
 import Badge from '@/components/badge'
 import { Card } from '@/components/detail'
 import Link from '@/components/link'
+import OfflineDrafts from '@/components/offline-drafts'
 import QueryState from '@/components/query-state'
 import { useSession } from '@/components/session-provider'
 import { inScope } from '@/lib/access'
@@ -34,7 +35,8 @@ function MoneyHome() {
     }).then((raw) => ({ data: [{ ...buildReport(raw, scope), raw }] }), (error) => ({ error })),
   )
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
+      <OfflineDrafts />
       <QueryState query={report}>
         {([m]) => {
           const funds = groupBy(m.raw.dana, (f) => (role === 'panitia' ? `${f.jenis_dana}, ${f.program}` : f.jenis_dana))

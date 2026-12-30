@@ -171,13 +171,13 @@ function Totals({ id, month, record, balance, roles, onOpen, onSaved }) {
           </Badge>
         </span>
         {closed && roles.includes('ketua') && (
-          <Button variant="soft" onClick={onOpen}>
+          <Button needsOnline variant="soft" onClick={onOpen}>
             <LockOpen className="size-5" aria-hidden="true" />
             Buka
           </Button>
         )}
         {!closed && roles.includes('bendahara') && (
-          <Button type="submit" busy={busy}>
+          <Button needsOnline type="submit" busy={busy}>
             {difference === 0 ? 'Sahkan' : 'Simpan'}
           </Button>
         )}

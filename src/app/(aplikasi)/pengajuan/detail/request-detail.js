@@ -86,7 +86,7 @@ export default function RequestDetail() {
                 </>
               )}
               {treasurer && r.status === 'disetujui' && (
-                <Button variant="accent" onClick={() => setOpen('pay')}>
+                <Button needsOnline variant="accent" onClick={() => setOpen('pay')}>
                   <Banknote className="size-5" aria-hidden="true" />
                   Cairkan
                 </Button>
@@ -110,13 +110,13 @@ export default function RequestDetail() {
                 </Button>
               )}
               {treasurer && r.nomor_bukti && !(r.jenis === 'uang_muka' && r.status === 'selesai') && (
-                <Button variant="danger" onClick={() => setOpen('unpay')}>
+                <Button needsOnline variant="danger" onClick={() => setOpen('unpay')}>
                   <X className="size-5" aria-hidden="true" />
                   Batalkan pencairan
                 </Button>
               )}
               {((treasurer && r.status === 'disetujui') || draft) && (
-                <Button variant="danger" onClick={() => setOpen('drop')}>
+                <Button needsOnline variant="danger" onClick={() => setOpen('drop')}>
                   <X className="size-5" aria-hidden="true" />
                   Batalkan pengajuan
                 </Button>

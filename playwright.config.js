@@ -9,6 +9,7 @@ export default defineConfig({
   reporter: 'line',
   use: {
     baseURL: 'http://localhost:3100',
+    serviceWorkers: 'block', // allowed where a test needs it, each new context would load the whole app
     channel: 'msedge', // use the installed Edge, no browser download
     viewport: { width: 360, height: 740 },
   },

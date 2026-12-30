@@ -3,10 +3,13 @@ import Image from 'next/image'
 import Link from '@/components/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronsUpDown, Plus, SearchX } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronsUpDown, Plus, SearchX, WifiOff } from 'lucide-react'
 import { initials } from '@/lib/format'
 import { INPUT, MENU, ROUTES, canOpen } from '@/lib/menu'
 import { READ_EVENT } from '@/lib/notices'
+import { recall } from '@/lib/offline-cache'
+import { useOnline } from '@/lib/online'
+import { loadOptions } from '@/lib/options'
 import { supabase } from '@/lib/supabase'
 import { useQuery } from '@/lib/use-query'
 import EmptyState from './empty-state'
@@ -17,7 +20,12 @@ const headerButton =
 
 export default function AppShell({ children }) {
   const pathname = usePathname()
-  const { user, role, roles } = useSession()
+  const { user, scope, role, roles } = useSession()
+  const online = useOnline()
+  useEffect(() => {
+    // The forms need their choices before the internet goes away (PW-3)
+    if (online && MENU[role].includes(INPUT) && !recall(`options ${scope.id}`)) loadOptions(scope).catch(() => {})
+  }, [online, role, scope])
   const parent = pathname.slice(0, pathname.lastIndexOf('/'))
   const title = pathname === '/' ? 'Assalamu’alaikum' : ROUTES[pathname]?.title
 
@@ -59,6 +67,12 @@ export default function AppShell({ children }) {
           className="flex-1 rounded-t-kartu bg-latar px-4 pt-5 pb-32 outline-none lg:rounded-tr-none lg:px-10 lg:pt-8 lg:pb-10"
         >
           <div className="mx-auto max-w-6xl">
+            {!online && (
+              <p role="status" className="mb-4 flex items-center gap-3 rounded-kartu bg-orange-50 p-4 text-sm font-medium text-aksen-tombol">
+                <WifiOff className="size-5 shrink-0" aria-hidden="true" />
+                Anda sedang offline. Persetujuan, verifikasi, dan pencairan menunggu internet.
+              </p>
+            )}
             {canOpen(pathname, roles) ? children : <EmptyState icon={SearchX} text="Data tidak ditemukan" />}
           </div>
         </main>

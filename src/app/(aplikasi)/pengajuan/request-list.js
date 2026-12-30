@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import Badge from '@/components/badge'
+import OfflineDrafts from '@/components/offline-drafts'
 import Pager, { PAGE, pageRange } from '@/components/pager'
 import QueryState from '@/components/query-state'
 import SearchInput from '@/components/search-input'
@@ -49,7 +50,8 @@ export default function RequestList() {
   }, [scope.id, tab, search, page])
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
+      <OfflineDrafts kind="pengajuan" onSent={requests.reload} />
       <Tabs label="Status" items={TABS} value={tab} onChange={change(setTab)} />
       <SearchInput label="Cari pengajuan" value={search} onChange={change(setSearch)} />
       <QueryState query={requests} icon={search ? Search : ArrowUpRight} empty={search ? 'Tidak ditemukan' : 'Belum ada pengajuan'}>

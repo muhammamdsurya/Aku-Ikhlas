@@ -3,14 +3,22 @@ import Link from '@/components/link'
 import { useState } from 'react'
 import { KeyRound, LogOut } from 'lucide-react'
 import Badge from '@/components/badge'
-import { Button } from '@/components/form'
+import { Button, Modal } from '@/components/form'
 import { signOut, useSession } from '@/components/session-provider'
 import { ROLE_LABEL } from '@/lib/access'
+import { removeDrafts, useDrafts } from '@/lib/draf-offline'
 import { initials } from '@/lib/format'
 
 export default function Profile() {
   const { user, roles } = useSession()
   const [busy, setBusy] = useState(false)
+  const [warning, setWarning] = useState(false)
+  const drafts = useDrafts(user.id)
+  async function leave() {
+    setBusy(true)
+    await removeDrafts(user.id).catch(() => {})
+    signOut()
+  }
   return (
     <div className="enter mx-auto grid max-w-lg gap-4">
       <section className="grid justify-items-center gap-4 rounded-kartu bg-white p-6 text-center shadow-kartu">
@@ -33,14 +41,22 @@ export default function Profile() {
         variant="danger"
         className="bg-white shadow-kartu"
         busy={busy}
-        onClick={() => {
-          setBusy(true)
-          signOut()
-        }}
+        onClick={() => (drafts.length ? setWarning(true) : leave())}
       >
         <LogOut className="size-5" aria-hidden="true" />
         Keluar
       </Button>
+      {warning && (
+        <Modal title="Ada draf belum terkirim" onClose={() => setWarning(false)}>
+          <p>{drafts.length} draf di HP ini akan dihapus bila Anda keluar.</p>
+          <Button variant="danger" busy={busy} onClick={leave}>
+            Hapus dan keluar
+          </Button>
+          <Button variant="soft" disabled={busy} onClick={() => setWarning(false)}>
+            Batal
+          </Button>
+        </Modal>
+      )}
     </div>
   )
 }

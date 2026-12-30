@@ -9,9 +9,9 @@ import OwnerFields, { firstOwner } from '@/components/owner-fields'
 import PhotoInput from '@/components/photo-input'
 import QueryState from '@/components/query-state'
 import { useSession } from '@/components/session-provider'
+import { getDraft, sendDraft } from '@/lib/draf-offline'
 import { formatRupiah, today } from '@/lib/format'
 import { accountsOf, categoriesOf, loadOptions, pick } from '@/lib/options'
-import { saveReceipt } from '@/lib/receipts'
 import { must, rpc } from '@/lib/rpc'
 import { PAYMENT, RECEIPT_KIND } from '@/lib/status'
 import { supabase } from '@/lib/supabase'
@@ -27,28 +27,32 @@ const COLUMNS =
 export default function ReceiptForm() {
   const { scope, user } = useSession()
   const id = useIdParam()
-  const editing = useSearchParams().has('id')
+  const params = useSearchParams()
+  const editing = params.has('id')
+  const draftId = params.get('draf')
   const start = useQuery(async () => {
     try {
+      const draft = draftId && (await getDraft(draftId, user.id))
       const [options, rows] = await Promise.all([
         loadOptions(scope),
-        editing
+        draftId ? (draft ? [draft.data] : []) : editing
           ? must(supabase.from('penerimaan').select(`${COLUMNS}, hitung_kotak_infaq(pecahan, saksi_1, saksi_2)`).match({ id, status: 'draf', dibuat_oleh: user.id }))
           : [{}],
       ])
-      return { data: rows.map((row) => ({ options, row })) }
+      return { data: rows.map((row) => ({ options, row, photos: draft?.files })) }
     } catch (error) {
       return { error }
     }
-  }, [scope.id, id])
+  }, [scope.id, id, draftId], { offline: !editing })
   return (
     <QueryState query={start} icon={SearchX} empty="Data tidak ditemukan">
-      {([{ options, row }]) => <Form key={`${scope.id}${row.id}`} options={options} scope={scope} row={row} />}
+      {([data]) => <Form key={`${scope.id}${data.row.id_klien}`} {...data} scope={scope} />}
     </QueryState>
   )
 }
 
-function Form({ options, scope, row }) {
+function Form({ options, scope, row, photos = [] }) {
+  const { user } = useSession()
   const router = useRouter()
   const [values, setValues] = useState(() => {
     const { hitung_kotak_infaq: count, ...saved } = row
@@ -60,7 +64,7 @@ function Form({ options, scope, row }) {
       ...firstOwner(scope), ...filled,
     }
   })
-  const [files, setFiles] = useState([])
+  const [files, setFiles] = useState(photos)
   const [{ busy, error }, run] = useAction()
   const [duplicate, setDuplicate] = useState(null)
   const set = (patch) => setValues((old) => ({ ...old, ...patch }))
@@ -80,7 +84,8 @@ function Form({ options, scope, row }) {
     run(async () => {
       const data = { ...values, id_kategori: category, id_rekening: account }
       for (const key in data) if (data[key] === '') data[key] = null
-      const saved = await saveReceipt({ data, files }, send)
+      const saved = await sendDraft({ id: data.id_klien, owner: user.id, kind: 'penerimaan', data, files }, send)
+      if (!saved) return router.push('/penerimaan')
       if (send && saved.status === 'draf' && saved.dugaan_ganda) return setDuplicate(saved.id)
       open(saved.id)
     })

@@ -68,18 +68,18 @@ export default function ReceiptDetail() {
               )}
               {treasurer && r.status === 'menunggu_verifikasi' && (
                 <Pair>
-                  <Button variant="soft" disabled={busy} onClick={() => setOpen('return')}>
+                  <Button needsOnline variant="soft" disabled={busy} onClick={() => setOpen('return')}>
                     <Undo2 className="size-5" aria-hidden="true" />
                     Kembalikan
                   </Button>
-                  <Button busy={busy} onClick={() => act('verifikasi_penerimaan')}>
+                  <Button needsOnline busy={busy} onClick={() => act('verifikasi_penerimaan')}>
                     <Check className="size-5" aria-hidden="true" />
                     Verifikasi
                   </Button>
                 </Pair>
               )}
               {treasurer && r.jenis === 'belum_teridentifikasi' && !r.id_jenis_dana && r.status === 'terverifikasi' && (
-                <Button variant="accent" onClick={() => setOpen('assign')}>
+                <Button needsOnline variant="accent" onClick={() => setOpen('assign')}>
                   <Tag className="size-5" aria-hidden="true" />
                   Tetapkan jenis dana
                 </Button>
@@ -91,7 +91,7 @@ export default function ReceiptDetail() {
                 </Button>
               )}
               {treasurer && r.status === 'terverifikasi' && (
-                <Button variant="danger" disabled={busy} onClick={() => setOpen('cancel')}>
+                <Button needsOnline variant="danger" disabled={busy} onClick={() => setOpen('cancel')}>
                   <X className="size-5" aria-hidden="true" />
                   Batalkan
                 </Button>

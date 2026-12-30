@@ -3,6 +3,7 @@ import Link from '@/components/link'
 import { useState } from 'react'
 import { ArrowDownLeft, Search } from 'lucide-react'
 import Badge from '@/components/badge'
+import OfflineDrafts from '@/components/offline-drafts'
 import Pager, { PAGE, pageRange } from '@/components/pager'
 import QueryState from '@/components/query-state'
 import SearchInput from '@/components/search-input'
@@ -41,7 +42,8 @@ export default function ReceiptList() {
   }, [scope.id, status, search, page])
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
+      <OfflineDrafts kind="penerimaan" onSent={receipts.reload} />
       <Tabs label="Status" items={TABS} value={status} onChange={change(setStatus)} />
       <SearchInput label="Cari uang masuk" value={search} onChange={change(setSearch)} />
       <QueryState query={receipts} icon={search ? Search : ArrowDownLeft} empty={search ? 'Tidak ditemukan' : 'Belum ada uang masuk'}>

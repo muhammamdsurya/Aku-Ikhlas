@@ -38,7 +38,7 @@ export const uploadFiles = (source, id, files) =>
       if (sent.get(file) === id) return
       const path = await rpc('daftarkan_lampiran', { sumber: source, id_sumber: id, tipe: file.type, ukuran: file.size })
       const { error } = await bucket().upload(path, file, { contentType: file.type })
-      if (error) throw new Error('Foto gagal dikirim. Coba lagi.')
+      if (error) throw Object.assign(new Error('Foto gagal dikirim. Coba lagi.'), { offline: !navigator.onLine })
       sent.set(file, id)
     }),
   )

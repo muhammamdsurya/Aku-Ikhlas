@@ -3,6 +3,7 @@ import { today } from '../../src/lib/format.js'
 import { call, createUser, loadMaster, loadUnits, setup } from '../db/helpers.js'
 import { openAs } from './auth.js'
 
+test.use({ serviceWorkers: 'allow' }) // Web Push needs it
 let id, master
 test.beforeAll(async () => {
   ;[id, master] = await Promise.all([loadUnits(), loadMaster()])

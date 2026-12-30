@@ -72,11 +72,11 @@ function VerifyCard({ receipt: r, onDone }) {
       />
       <Notice>{error}</Notice>
       <Pair>
-        <Button variant="soft" disabled={busy} onClick={() => setReturning(true)}>
+        <Button needsOnline variant="soft" disabled={busy} onClick={() => setReturning(true)}>
           <Undo2 className="size-5" aria-hidden="true" />
           Kembalikan
         </Button>
-        <Button busy={busy} onClick={() => run(async () => (await rpc('verifikasi_penerimaan', { id: r.id }), onDone()))}>
+        <Button needsOnline busy={busy} onClick={() => run(async () => (await rpc('verifikasi_penerimaan', { id: r.id }), onDone()))}>
           <Check className="size-5" aria-hidden="true" />
           Verifikasi
         </Button>

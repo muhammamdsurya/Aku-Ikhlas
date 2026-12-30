@@ -6,6 +6,7 @@ import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { isCurrent, resolveScopes } from '@/lib/access'
 import { today } from '@/lib/format'
 import { isIdle, touch } from '@/lib/idle'
+import { forget, recall, store } from '@/lib/offline-cache'
 import { claimPush, turnOffPush } from '@/lib/push'
 import { rpc } from '@/lib/rpc'
 import { supabase } from '@/lib/supabase'
@@ -18,7 +19,21 @@ const SCOPE_KEY = 'active_scope'
 export const DEVICE_KEY = 'device_token'
 export const SIGNED_IN_KEY = 'signed_in' // set by the login form, until the sign-in is on record
 
-const endSession = () => supabase.auth.signOut({ scope: 'local' })
+/** Offline the server cannot be told, so the session is removed from this device only. */
+async function endSession() {
+  forget()
+  if (navigator.onLine && !(await supabase.auth.signOut({ scope: 'local' })).error) return
+  localStorage.removeItem(supabase.auth.storageKey)
+  location.replace('/masuk')
+}
+
+const isOffline = (error) => !navigator.onLine || isAuthRetryableFetchError(error) || error?.code === ''
+/** Who was signed in on this device, checked while online. */
+function savedProfile() {
+  const session = JSON.parse(localStorage.getItem(supabase.auth.storageKey))
+  const saved = recall('profile')
+  return saved && saved.user.id === session?.user?.id ? saved : null
+}
 
 /** PW-5: clears all local data except the verified device token. */
 export async function signOut() {
@@ -40,6 +55,19 @@ function recordSignIn() {
 
 async function load() {
   if (isIdle()) await endSession()
+  if (!navigator.onLine && savedProfile()) return savedProfile()
+  try {
+    const next = await fetchProfile()
+    if (next.user) store('profile', next)
+    else forget()
+    return next
+  } catch (error) {
+    if (isOffline(error) && savedProfile()) return savedProfile()
+    throw error
+  }
+}
+
+async function fetchProfile() {
   const { data, error } = await supabase.auth.getSession()
   if (!data.session) {
     if (isAuthRetryableFetchError(error)) throw error
@@ -86,7 +114,9 @@ export default function SessionProvider({ children }) {
   useEffect(() => {
     refresh()
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') router.replace('/masuk')
+      if (event !== 'SIGNED_OUT') return
+      forget()
+      router.replace('/masuk')
     })
 
     let last = 0

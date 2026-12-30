@@ -10,9 +10,9 @@ import OwnerFields, { firstOwner } from '@/components/owner-fields'
 import PhotoInput from '@/components/photo-input'
 import QueryState from '@/components/query-state'
 import { useSession } from '@/components/session-provider'
+import { getDraft, sendDraft } from '@/lib/draf-offline'
 import { formatRupiah, today } from '@/lib/format'
 import { categoriesOf, loadOptions, pick } from '@/lib/options'
-import { saveRequest } from '@/lib/requests'
 import { must } from '@/lib/rpc'
 import { REQUEST_KIND } from '@/lib/status'
 import { supabase } from '@/lib/supabase'
@@ -30,13 +30,17 @@ const lineTotal = (i) => Math.round(amount(i.jumlah) * (i.harga_satuan ?? 0) * 1
 export default function RequestForm() {
   const { scope, user } = useSession()
   const id = useIdParam()
-  const editing = useSearchParams().has('id')
+  const params = useSearchParams()
+  const editing = params.has('id')
+  const draftId = params.get('draf')
   const start = useQuery(async () => {
     try {
-      const [options, payees, rows] = await Promise.all([
+      const draft = draftId && (await getDraft(draftId, user.id))
+      const [options, rows] = await Promise.all([
         loadOptions(scope),
-        must(supabase.from('penerima_pembayaran').select('id, nama').eq('aktif', true).order('nama')),
-        editing
+        draftId
+          ? (draft ? [{ ...draft.data, rincian_pengajuan: draft.items.map((i, n) => ({ ...i, urutan: n })) }] : [])
+          : editing
           ? must(
               supabase
                 .from('pengajuan')
@@ -46,19 +50,20 @@ export default function RequestForm() {
             )
           : [{}],
       ])
-      return { data: rows.map((row) => ({ options, payees, row })) }
+      return { data: rows.map((row) => ({ options, row, photos: draft?.files })) }
     } catch (error) {
       return { error }
     }
-  }, [scope.id, id])
+  }, [scope.id, id, draftId], { offline: !editing })
   return (
     <QueryState query={start} icon={SearchX} empty="Data tidak ditemukan">
-      {([data]) => <Form key={`${scope.id}${data.row.id}`} {...data} scope={scope} />}
+      {([data]) => <Form key={`${scope.id}${data.row.id_klien}`} {...data} scope={scope} />}
     </QueryState>
   )
 }
 
-function Form({ options, payees, scope, row }) {
+function Form({ options, scope, row, photos = [] }) {
+  const { user } = useSession()
   const router = useRouter()
   const [values, setValues] = useState(() => {
     const { rincian_pengajuan: saved, ...rest } = row
@@ -72,7 +77,7 @@ function Form({ options, payees, scope, row }) {
         : [newItem()],
     }
   })
-  const [files, setFiles] = useState([])
+  const [files, setFiles] = useState(photos)
   const [{ busy, error }, run] = useAction()
   const set = (patch) => setValues((old) => ({ ...old, ...patch }))
   const input = (name) => ({ name, value: values[name] ?? '', onChange: (e) => set({ [name]: e.target.value }) })
@@ -87,11 +92,11 @@ function Form({ options, payees, scope, row }) {
     run(async () => {
       const { items, ...data } = values
       for (const key in data) if (data[key] === '') data[key] = null
-      const saved = await saveRequest(
-        { data, items: items.map((i) => ({ uraian: i.uraian, id_kategori: pick(categories, i.id_kategori) || null, jumlah: amount(i.jumlah), harga_satuan: i.harga_satuan })), files },
+      const saved = await sendDraft(
+        { id: data.id_klien, owner: user.id, kind: 'pengajuan', data, items: items.map((i) => ({ uraian: i.uraian, id_kategori: pick(categories, i.id_kategori) || null, jumlah: amount(i.jumlah), harga_satuan: i.harga_satuan })), files },
         send,
       )
-      router.push(`/pengajuan/detail?id=${saved.id}`)
+      router.push(saved ? `/pengajuan/detail?id=${saved.id}` : '/pengajuan')
     })
   }
 
@@ -127,7 +132,7 @@ function Form({ options, payees, scope, row }) {
         <Field label="Dibayar ke">
           <select value={values.id_penerima} onChange={(e) => set({ id_penerima: e.target.value })}>
             <option value="">{values.jenis === 'langsung' ? 'Tulis nama' : 'Saya sendiri atau tulis nama'}</option>
-            {payees.map((p) => (
+            {options.payees.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nama}
               </option>

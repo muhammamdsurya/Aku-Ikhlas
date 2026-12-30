@@ -17,7 +17,7 @@ export default function ReasonModal({ title, button, action, onClose }) {
         <Field label="Alasan">
           <textarea name="reason" required maxLength={300} rows={3} className="h-auto py-3" />
         </Field>
-        <Button type="submit" busy={state.busy}>
+        <Button needsOnline type="submit" busy={state.busy}>
           {button}
         </Button>
       </form>

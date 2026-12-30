@@ -20,16 +20,16 @@ export default function Decide({ id, onDone }) {
     <>
       <Notice>{error}</Notice>
       <Pair>
-        <Button variant="soft" disabled={busy} onClick={() => setOpen('kembalikan')}>
+        <Button needsOnline variant="soft" disabled={busy} onClick={() => setOpen('kembalikan')}>
           <Undo2 className="size-5" aria-hidden="true" />
           Kembalikan
         </Button>
-        <Button busy={busy} onClick={() => run(() => decide('setuju'))}>
+        <Button needsOnline busy={busy} onClick={() => run(() => decide('setuju'))}>
           <Check className="size-5" aria-hidden="true" />
           Setuju
         </Button>
       </Pair>
-      <Button variant="danger" disabled={busy} onClick={() => setOpen('tolak')} className="-my-2">
+      <Button needsOnline variant="danger" disabled={busy} onClick={() => setOpen('tolak')} className="-my-2">
         <X className="size-5" aria-hidden="true" />
         Tolak
       </Button>
