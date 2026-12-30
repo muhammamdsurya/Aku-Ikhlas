@@ -137,7 +137,7 @@
     // Bucket and policies come from migrations (NF-2, NF-3)
     "enabled": true,
     "file_size_limit": "2MiB",
-    "s3_protocol": { "enabled": false },
+    "s3_protocol": { "enabled": true },
     "analytics": { "enabled": false },
     "vector": { "enabled": false }
   },
@@ -442,7 +442,8 @@
     "secrets": {
       "SEND_EMAIL_HOOK_SECRET": "env(SEND_EMAIL_HOOK_SECRET)",
       "VAPID_PRIVATE_KEY": "env(VAPID_PRIVATE_KEY)",
-      "APP_URL": "env(APP_URL)"
+      "APP_URL": "env(APP_URL)",
+      "RAHASIA_CADANGAN": "env(RAHASIA_CADANGAN)"
     }
   },
 
@@ -450,7 +451,8 @@
     // Called by Supabase Auth, checked by webhook signature
     "kirim-email-auth": { "verify_jwt": false },
     "kirim-notifikasi": { "verify_jwt": false },
-    "tugas-harian": { "verify_jwt": false }
+    "tugas-harian": { "verify_jwt": false },
+    "lapor-cadangan": { "verify_jwt": false }
   },
 
   "analytics": {

@@ -244,3 +244,25 @@ test('FR-7.2 FR-7.3 sign-ins, failed sign-ins and exports are on record, for ket
   const [row] = unwrap(await users.audit.db.from('jejak_audit').select('tindakan, nilai_baru').eq('id_pengguna', users.head.id).eq('tindakan', 'ekspor'))
   assert.deepEqual(row.nilai_baru, { berkas: 'Laporan.pdf' })
 })
+
+test('NF-5 the nightly backup reports with its secret, a failure tells admins only', async () => {
+  const key = readFileSync('supabase/.env', 'utf8').match(/RAHASIA_CADANGAN=(\S+)/)[1]
+  const report = (secret, body) =>
+    fetch(functionUrl('lapor-cadangan'), { method: 'POST', headers: secret && { 'x-rahasia': secret }, body: JSON.stringify(body) }).then((r) => r.status)
+  const last = async () => (await call(users.admin, 'status_sistem')).cadangan
+  const alerts = async (user) => unwrap(await user.db.from('notifikasi').select('id').eq('judul', 'Cadangan malam gagal')).length
+
+  const before = await last()
+  for (const secret of [undefined, 'salah', `${key}x`]) assert.equal(await report(secret, { berhasil: true }), 403)
+  assert.deepEqual(await last(), before)
+  assert.equal(await report(key, { berhasil: true }), 200)
+  assert.equal((await last()).berhasil, true)
+  const count = await alerts(users.admin)
+  assert.equal(await report(key, { berhasil: false }), 200)
+  assert.equal((await last()).berhasil, false)
+  assert.equal(await alerts(users.admin), count + 1)
+  assert.equal(await report(key, 'rusak'), 200) // anything unclear counts as a failure
+  assert.equal((await last()).berhasil, false)
+  for (const user of [users.chair, users.treasurer, users.head]) assert.equal(await alerts(user), 0)
+  for (const user of [users.admin, users.chair]) await assert.rejects(call(user, 'catat_cadangan', { berhasil: true }), /permission denied/)
+})

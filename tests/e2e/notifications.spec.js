@@ -57,7 +57,7 @@ test('FR-7.4 PW-5 a phone is registered on request and forgotten at sign-out', a
   const saved = async () => (await setup.from('langganan_notifikasi').select('id_pengguna').eq('endpoint', endpoint)).data.map((l) => l.id_pengguna)
   await openAs(page, user, '/notifikasi')
   await page.getByRole('button', { name: 'Nyalakan' }).click()
-  await expect(page.getByText('Notifikasi menyala')).toBeVisible()
+  await expect(page.getByText('Notifikasi menyala')).toBeVisible({ timeout: 40_000 }) // waits until all app files are on the phone
   expect(await saved()).toEqual([user.id])
   await page.getByRole('button', { name: 'Matikan' }).click()
   await expect(page.getByRole('button', { name: 'Nyalakan' })).toBeVisible()

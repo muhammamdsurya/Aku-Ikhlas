@@ -18,6 +18,7 @@ addEnv('supabase/.env', {
   SEND_EMAIL_HOOK_SECRET: `v1,whsec_${randomBytes(32).toString('base64')}`,
   VAPID_PRIVATE_KEY: pair.getPrivateKey('base64url'),
   APP_URL: 'http://localhost:3000',
+  RAHASIA_CADANGAN: randomBytes(32).toString('hex'),
 })
 pair.setPrivateKey(readFileSync('supabase/.env', 'utf8').match(/VAPID_PRIVATE_KEY=(\S+)/)[1], 'base64url')
 supabase('start')

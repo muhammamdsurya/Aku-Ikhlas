@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createClient } from '@supabase/supabase-js'
 
 // URL and keys come from the local CLI, so tests can never reach production.
-const status = JSON.parse(
+export const status = JSON.parse(
   execFileSync(process.execPath, ['node_modules/supabase/dist/supabase.js', 'status', '-o', 'json'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],

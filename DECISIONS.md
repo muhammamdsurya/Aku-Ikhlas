@@ -73,3 +73,11 @@ Answers and readings that PRD.md does not state.
 | Drafts on a phone | Not encrypted. The app shows a draft only to the user who made it, and only that user's Keluar deletes it |
 | Keluar without internet | Removes the session from the phone. The server forgets it when the token expires |
 | Buttons that wait for the internet (PW-4) | Also cancelling, returning and closing a month, because they change decided money |
+| UT-34, searching `sb_secret` in the build | One hit is allowed: supabase-js holds the bare prefix to tell key types apart. The test looks for real keys instead |
+| Backup of Storage | S3 access key of Storage instead of the Supabase secret key, because it cannot open the database |
+| Backup format | Rows only (`pg_dump --data-only`), the structure comes from the migrations. rclone encrypts names and contents |
+| Photos in the backup | Only new ones are copied each night, because free egress is limited. They are never deleted |
+| Monthly backups | The last good backup of each month |
+| Google Drive access | `drive.file`, so the job sees only its own files |
+| `catat_cadangan(berhasil)` | Extra function for `lapor-cadangan`, not callable by users |
+| Security headers | `vercel.json`, used by the screen tests too |

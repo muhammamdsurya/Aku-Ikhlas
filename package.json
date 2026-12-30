@@ -8,6 +8,7 @@
     "build": "next build && node scripts/fix-export.js && node scripts/write-sw.js",
     "lint": "eslint .",
     "test:db": "node --test --test-concurrency=3 \"tests/db/!(notifications).test.js\" && node --test tests/db/notifications.test.js",
+    "test:restore": "node tests/db/restore-drill.js",
     "test:e2e": "playwright test",
     "setup": "node tests/db/setup-local.js",
     "test:unit": "node --test tests/unit/*.test.js"

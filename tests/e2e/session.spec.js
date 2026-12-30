@@ -78,10 +78,24 @@ test('FR-1.1 forgotten password is reset with an emailed code', async ({ page })
   await page.goto('/lupa-sandi')
   await page.getByLabel('Email').fill(user.email)
   await page.getByRole('button', { name: 'Kirim kode' }).click()
+  await expect(page.getByLabel('Kode 6 angka')).toBeVisible()
   await page.getByLabel('Kode 6 angka').fill(await mailedCode(user.email))
   await page.getByLabel('Kata sandi baru', { exact: true }).fill(crypto.randomUUID())
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByTestId('active-scope')).toHaveText('Ekonomi')
+})
+
+test('FR-1.1 a mail function that starts slowly is tried once more', async ({ page }) => {
+  const answers = [
+    { status: 422, json: { code: 422, error_code: 'hook_timeout', msg: 'Failed to reach hook within maximum time of 5.000000 seconds' } },
+    { status: 200, json: {} },
+  ]
+  await page.route('**/auth/v1/recover*', (route) => (route.request().method() === 'POST' ? route.fulfill(answers.shift()) : route.fallback()))
+  await page.goto('/lupa-sandi')
+  await page.getByLabel('Email').fill('lambat@uji.test')
+  await page.getByRole('button', { name: 'Kirim kode' }).click()
+  await expect(page.getByLabel('Kode 6 angka')).toBeVisible()
+  expect(answers).toEqual([])
 })
 
 test('FR-1.3 FR-1.5 admin adds, assigns and deactivates a user', async ({ page }) => {

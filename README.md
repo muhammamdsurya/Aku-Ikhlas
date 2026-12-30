@@ -31,15 +31,17 @@ docker logs -f supabase_edge_runtime_AkuIkhlas
 | `npm run test:unit` | |
 | `npm run test:db` | `npm run setup` |
 | `npm run test:e2e` | `npm run setup`, `npm run build` |
+| `npm run test:restore` | `npm run setup`. Wipes the local database and restores it from a backup |
+| `$env:VOLUME=1; npx playwright test volume` | Same as `test:e2e`. Adds 100,000 transactions (NF-1), reset the database after it |
 
 ## Production
 
-Local Supabase is for development only. Production uses Supabase Cloud.
+Local Supabase is for development only. Production uses Supabase Cloud, Vercel, Resend and GitHub Actions.
 
-- Vercel: set the values in `.env.example`.
-- Secret keys go to Supabase Edge Function secrets, never to Vercel: `RESEND_API_KEY`, `EMAIL_PENGIRIM`,
-  `SEND_EMAIL_HOOK_SECRET` (created when enabling the Send Email hook for `kirim-email-auth`).
-- Auth settings come from `supabase/config.jsonc`: 10 minute token, 10 character password, no public sign-up.
+- Installation: [docs/PEMASANGAN.md](docs/PEMASANGAN.md)
+- Backup and restore: [docs/PEMULIHAN.md](docs/PEMULIHAN.md)
+
+Secret keys go to Supabase Edge Function secrets and GitHub Actions secrets, never to Vercel.
 
 ## Conventions
 

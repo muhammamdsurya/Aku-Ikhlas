@@ -27,7 +27,9 @@ export default function ResetForm() {
   }
 
   async function requestCode({ email }) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    let { error } = await supabase.auth.resetPasswordForEmail(email)
+    // The mail function needs longer than Supabase Auth allows when nobody used it for a while
+    if (error?.code === 'hook_timeout') ({ error } = await supabase.auth.resetPasswordForEmail(email))
     if (!error) setEmail(email)
     return error
   }
