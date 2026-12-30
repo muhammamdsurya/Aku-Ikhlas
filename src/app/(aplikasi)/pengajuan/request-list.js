@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import Badge from '@/components/badge'

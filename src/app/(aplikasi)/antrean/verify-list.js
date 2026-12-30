@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useState } from 'react'
 import { Check, ClipboardCheck, Undo2 } from 'lucide-react'
 import Attachments from '@/components/attachments'

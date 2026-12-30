@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import CodeInput from '@/components/code-input'

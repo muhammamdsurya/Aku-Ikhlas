@@ -1,7 +1,7 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useState } from 'react'
-import { Banknote, Pencil, SearchX, Send, Share2, X } from 'lucide-react'
+import { Banknote, FileCheck, Pencil, SearchX, Send, Share2, X } from 'lucide-react'
 import Attachments from '@/components/attachments'
 import Decide from '@/components/decide'
 import { Card, Facts, Hero, Pair } from '@/components/detail'
@@ -25,7 +25,7 @@ import { voucherPdf } from '@/lib/voucher-pdf'
 import Timeline from './timeline'
 
 const COLUMNS = `${REQUEST_COLUMNS}, rincian_pengajuan(urutan, uraian, jumlah, harga_satuan, nilai, kategori(nama)),
-  persetujuan(id, tahap, hasil, catatan, pada, oleh:nama_pengguna!id_pengguna(nama))`
+  lpj!id_pengajuan(id), asal:lpj!id_lpj_asal(id_pengajuan), persetujuan(id, tahap, hasil, catatan, pada, oleh:nama_pengguna!id_pengguna(nama))`
 
 export default function RequestDetail() {
   const id = useIdParam()
@@ -90,6 +90,18 @@ export default function RequestDetail() {
                   <Banknote className="size-5" aria-hidden="true" />
                   Cairkan
                 </Button>
+              )}
+              {(r.lpj || (r.jenis === 'uang_muka' && r.status === 'dicairkan' && r.id_pemohon === session.user.id)) && (
+                <Link href={`/pengajuan/lpj?id=${r.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-tombol bg-aksen-tombol px-5 font-semibold text-white">
+                  <FileCheck className="size-5" aria-hidden="true" />
+                  {r.status === 'dicairkan' && r.id_pemohon === session.user.id ? 'Isi LPJ' : 'Lihat LPJ'}
+                </Link>
+              )}
+              {r.asal && (
+                <Link href={`/pengajuan/lpj?id=${r.asal.id_pengajuan}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-tombol bg-utama-muda px-5 font-semibold text-utama-gelap">
+                  <FileCheck className="size-5" aria-hidden="true" />
+                  Lihat LPJ asal
+                </Link>
               )}
               {r.nomor_bukti && (
                 <Button busy={busy} onClick={() => run(async () => shareFile(await voucherPdf(r)))}>

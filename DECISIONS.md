@@ -40,3 +40,8 @@ Answers and readings that PRD.md does not state.
 | Extra function `dana_tersedia(...)` | FR-4.2 needs the figure before sending. It checks the scope of the caller |
 | Extra view `saldo_rekening_kini` | Account balances for the payout form and `/rekening`, with `security_invoker` (AR-2) |
 | Number of a cancelled payout | Cleared on the request, kept in the ledger text and audit trail, never used again (UG-6) |
+| Date of LPJ ledger rows (6.3) | Day of acceptance, the note dates stay on the notes. Closed months therefore never change (UG-9) |
+| `penggantian` made from an LPJ (6.3) | Amount and fund are fixed by the LPJ, the text can be edited |
+| Bendahara accepts the LPJ of their own advance | Allowed, 6.4 only names the role. Open point for the board |
+| Page prefetch of Next.js | Off (`src/components/link.js`). One failed prefetch could leave the opened page empty |
+| Prefetch file names of a Windows build | Fixed after the build by `scripts/fix-export.js`. Does nothing on Vercel |

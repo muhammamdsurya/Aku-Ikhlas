@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/fix-export.js",
     "lint": "eslint .",
     "test:db": "node --test tests/db/*.test.js",
     "test:e2e": "playwright test",
