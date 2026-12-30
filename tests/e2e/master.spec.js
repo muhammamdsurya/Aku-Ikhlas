@@ -76,4 +76,9 @@ test('FR-2.4 AK-2 kepala sets a committee, others do not see the program', async
     await expect(visible ? other.getByRole('heading', { name }) : other.getByText('Data tidak ditemukan')).toBeVisible()
     await other.context().close()
   }
+
+  page.on('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Tutup' }).click()
+  await expect(page.getByText('Ditutup')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ubah' })).toHaveCount(0)
 })

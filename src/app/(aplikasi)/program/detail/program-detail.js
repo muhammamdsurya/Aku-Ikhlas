@@ -1,12 +1,13 @@
 'use client'
 import { useState } from 'react'
-import { Pencil, SearchX, UsersRound } from 'lucide-react'
+import { Lock, Pencil, SearchX, UsersRound } from 'lucide-react'
 import Badge from '@/components/badge'
-import { Button } from '@/components/form'
+import { Button, Notice } from '@/components/form'
 import QueryState from '@/components/query-state'
 import { useSession } from '@/components/session-provider'
 import { isCurrent, leads, ownerLabel } from '@/lib/access'
 import { formatDate, formatRupiah, initials, today } from '@/lib/format'
+import { dbMessage } from '@/lib/messages'
 import { supabase } from '@/lib/supabase'
 import { useIdParam } from '@/lib/use-id-param'
 import { useQuery } from '@/lib/use-query'
@@ -27,9 +28,17 @@ export default function ProgramDetail() {
   const people = useQuery(() => supabase.from('nama_pengguna').select('id, nama'))
   const names = Object.fromEntries(people.data?.map((p) => [p.id, p.nama]) ?? [])
   const [open, setOpen] = useState(null)
+  const [error, setError] = useState('')
   const saved = () => {
     program.reload()
     setOpen(null)
+  }
+  async function closeProgram() {
+    if (!confirm('Tutup program ini? Program tidak bisa dibuka lagi.')) return
+    setOpen('closing')
+    const { error } = await supabase.rpc('tutup_program', { id })
+    setError(error ? dbMessage(error) : '')
+    saved()
   }
 
   return (
@@ -67,11 +76,18 @@ export default function ProgramDetail() {
                   </div>
                 )}
               </dl>
+              <Notice>{error}</Notice>
               {manage && (
-                <Button variant="soft" onClick={() => setOpen('edit')}>
-                  <Pencil className="size-5" aria-hidden="true" />
-                  Ubah
-                </Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="soft" onClick={() => setOpen('edit')}>
+                    <Pencil className="size-5" aria-hidden="true" />
+                    Ubah
+                  </Button>
+                  <Button variant="danger" busy={open === 'closing'} onClick={closeProgram}>
+                    <Lock className="size-5" aria-hidden="true" />
+                    Tutup
+                  </Button>
+                </div>
               )}
             </section>
 

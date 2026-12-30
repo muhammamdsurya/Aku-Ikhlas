@@ -69,3 +69,21 @@ export async function loadUnits() {
   const rows = unwrap(await setup.from('divisi').select('id, kode, unit(id, nama)'))
   return Object.fromEntries(rows.flatMap((d) => [[d.kode, d.id], ...d.unit.map((u) => [`${d.kode}/${u.nama}`, u.id])]))
 }
+
+/** { fund: { name: id }, category: { 'masuk/Kotak infaq': id } } */
+export async function loadMaster() {
+  const [funds, categories] = await Promise.all([setup.from('jenis_dana').select('id, nama'), setup.from('kategori').select('id, nama, arah')])
+  return {
+    fund: Object.fromEntries(unwrap(funds).map((f) => [f.nama, f.id])),
+    category: Object.fromEntries(unwrap(categories).map((c) => [`${c.arah}/${c.nama}`, c.id])),
+  }
+}
+
+/** Inserts with the secret key and returns the row. For fixtures only. */
+export const insertRow = async (table, row) => unwrap(await setup.from(table).insert(row).select().single())
+
+export const createAccount = (id_divisi, id_unit = null, jenis = 'kas_tunai') =>
+  insertRow('rekening', { nama: `Uji ${crypto.randomUUID().slice(0, 8)}`, jenis, id_divisi, id_unit })
+
+export const createProgram = (id_divisi, id_unit = null) =>
+  insertRow('program', { nama: `Uji ${crypto.randomUUID().slice(0, 8)}`, id_divisi, id_unit, mulai: '2026-01-01', selesai: '2026-12-31' })

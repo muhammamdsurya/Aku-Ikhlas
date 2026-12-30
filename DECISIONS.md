@@ -28,3 +28,8 @@ Answers and readings that PRD.md does not state.
 | Editing used master data | Name and status only. Owner, kind and direction are fixed after creation, the row can be deleted while unused |
 | Accounts of `rekening` are edited in `/master` | `/rekening` is for balances and mutations |
 | 8.3 shows account balances to staff, but 3.4 hides division accounts from staff of a unit without its own books | Section 3 wins, the balance is hidden |
+| `lampiran.sumber` for a transfer proof (6.4) | `pencairan`, with the request as `id_sumber`. A cancelled payout keeps its proof as `pencairan_batal` |
+| Order of `rincian_pengajuan` and `rincian_lpj` | Extra column `urutan`, needed to split an overspent LPJ in input order (6.3) |
+| `mutasi_dana.id_unit` | Unit of the transaction. Only units with `pembukuan_terpisah` own money, the others count for the division (3.3, UG-2) |
+| `alasan_batal` | Also holds the return reason while the row is a draft |
+| UG-9 for months before a closed month | Refused too, they would change the closed balance |
