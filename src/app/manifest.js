@@ -3,8 +3,8 @@ export const dynamic = 'force-static'
 /** PW-1 */
 export default function manifest() {
   return {
-    name: 'Keuangan Al-Ikhlas',
-    short_name: 'Al-Ikhlas',
+    name: 'Aku-Ikhlas',
+    short_name: 'Aku-Ikhlas',
     lang: 'id',
     id: '/',
     start_url: '/',

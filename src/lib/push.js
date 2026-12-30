@@ -17,15 +17,29 @@ const save = (subscription) => {
   return rpc('simpan_langganan', { endpoint, kunci: keys })
 }
 
+const REASON = {
+  NotAllowedError: 'Izinkan notifikasi untuk Chrome di pengaturan HP.',
+  AbortError: 'Layanan notifikasi Google menolak. Matikan VPN atau pemblokir iklan, lalu coba lagi.',
+}
+const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+
+/** A new browser can need half a minute, and its push service may refuse at first. */
+async function subscribe(pushManager) {
+  for (const pause of [3000, 6000, 0]) {
+    try {
+      return await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY })
+    } catch (e) {
+      if (e.name !== 'AbortError' || !pause) throw new Error(`${REASON[e.name] ?? 'Notifikasi gagal dinyalakan.'} (${e.name})`)
+      await wait(pause)
+    }
+  }
+}
+
 export async function turnOnPush() {
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('Izinkan notifikasi di pengaturan browser.')
   await navigator.serviceWorker.register('/sw.js')
   const { pushManager } = await navigator.serviceWorker.ready
-  const subscription = await pushManager
-    .subscribe({ userVisibleOnly: true, applicationServerKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY })
-    .catch(() => {
-      throw new Error('Notifikasi gagal dinyalakan. Coba lagi.')
-    })
+  const subscription = await subscribe(pushManager)
   try {
     await save(subscription)
   } catch (e) {

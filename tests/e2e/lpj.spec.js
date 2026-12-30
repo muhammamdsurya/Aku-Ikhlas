@@ -66,6 +66,7 @@ test('UT-16 more notes than money creates a draft that links back', async ({ pag
   await fillLpj(page, row, '1250000')
   await expect(page.getByText('Kurang, dibuatkan pengajuan ganti').locator('..')).toContainText('Rp250.000')
   await page.getByLabel('Pilih berkas').setInputFiles('public/logo.png')
+  await expect(page.getByRole('button', { name: 'Hapus berkas' })).toBeVisible() // the photo is made smaller first
   await page.getByRole('button', { name: 'Kirim' }).click()
   await expect(page.getByText('LPJ diperiksa')).toBeVisible()
   const { data: lpj } = await setup.from('lpj').select('id').eq('id_pengajuan', row).single()

@@ -43,7 +43,7 @@ export default function AppShell({ children }) {
       <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="grid gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-6 text-white lg:px-10 lg:pt-6">
           <div className="flex items-center gap-3">
-            <Image src="/lambang.png" alt="Al-Ikhlas" width={44} height={44} priority className="rounded-kartu lg:hidden" />
+            <Image src="/lambang.png" alt="Aku-Ikhlas" width={44} height={44} priority className="rounded-kartu lg:hidden" />
             <ScopeSwitcher />
             <BellLink pathname={pathname} />
             <Link href="/profil" aria-label="Profil" className={headerButton}>
@@ -146,11 +146,7 @@ function MainMenu({ pathname, role }) {
     >
       <div className="mb-8 hidden items-center gap-3 text-white lg:flex">
         <Image src="/lambang.png" alt="" width={48} height={48} className="rounded-kartu" />
-        <p className="leading-tight font-semibold">
-          Keuangan
-          <br />
-          Al-Ikhlas
-        </p>
+        <p className="text-lg font-semibold">Aku-Ikhlas</p>
       </div>
 
       <ul className="mx-auto flex h-[72px] max-w-xl items-stretch lg:h-auto lg:flex-col lg:gap-1">

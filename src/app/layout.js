@@ -9,9 +9,9 @@ const poppins = Poppins({
 })
 
 export const metadata = {
-  title: { default: 'Keuangan Al-Ikhlas', template: '%s | Keuangan Al-Ikhlas' },
+  title: { default: 'Aku-Ikhlas', template: '%s | Aku-Ikhlas' },
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: 'Al-Ikhlas', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: 'Aku-Ikhlas', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport = { themeColor: '#0F766E', viewportFit: 'cover' }

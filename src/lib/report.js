@@ -1,4 +1,5 @@
 // One model for the screen, PDF and Excel, so all three show the same figures (UT-35). No I/O here.
+import { formatMonth } from './format.js'
 import { groupBy } from './group.js'
 
 const add = (rows, key) => Math.round(rows.reduce((sum, r) => sum + r[key], 0) * 100) / 100
@@ -71,6 +72,14 @@ export function buildReport(raw, { divisionId, unitId } = {}) {
       { id: 'dana', title: 'Saldo dana', columns: ['Dana', 'Awal', 'Masuk', 'Keluar', 'Lainnya', 'Akhir'], rows: funds, total: totalOf(funds, 5) },
     ].filter((s) => s.rows.length),
   }
+}
+
+/** The months of a year with money in or out. months: rows of arus_bulanan. */
+export function monthlySection(months) {
+  const net = (m) => Math.round((m.masuk - m.keluar) * 100) / 100
+  const rows = months.filter((m) => m.masuk || m.keluar).map((m) => ({ key: `bulan.${m.bulan}`, month: m.bulan, cells: [formatMonth(m.bulan), m.masuk, m.keluar, net(m)] }))
+  const [masuk, keluar] = [add(months, 'masuk'), add(months, 'keluar')]
+  return { id: 'bulan', title: 'Per bulan', columns: ['Bulan', 'Masuk', 'Keluar', 'Selisih'], rows, total: ['Total', masuk, keluar, net({ masuk, keluar })] }
 }
 
 const AGES = [[0, 'Belum jatuh tempo'], [7, 'Terlambat 1 sampai 7 hari'], [30, 'Terlambat 8 sampai 30 hari'], [Infinity, 'Terlambat lebih dari 30 hari']]

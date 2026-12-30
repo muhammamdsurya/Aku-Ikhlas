@@ -1,4 +1,4 @@
-/** Six digit code. Phones offer the code from the notification. */
+/** Six digits unless told otherwise. Phones offer the code from the notification. */
 export default function CodeInput({ className = '', ...props }) {
   return (
     <input

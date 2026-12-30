@@ -115,3 +115,32 @@ test('AK-3 the program filter and the system status stay in scope', async () => 
   const status = await call(await createUser('r-admin', [{ peran: 'admin' }]), 'status_sistem')
   assert.ok(status.pengguna_aktif > 1 && status.basis_data > 1e6 && status.berkas >= 0)
 })
+
+test('arus_bulanan equals laporan_ringkas for every month, scope and role', async () => {
+  const day = (month, n) => new Date(Date.UTC(2025, month, n)).toISOString().slice(0, 10)
+  const ranges = Array.from({ length: 12 }, (_, i) => ({ dari: day(i, 1), sampai: day(i + 1, 0) }))
+  const cases = [
+    [users.chair, {}], [users.chair, { id_divisi: id.PDK }], [users.chair, { id_divisi: id.PDK, id_unit: id['PDK/TK'] }],
+    [users.treasurer, { id_program: kurban.id }], [users.head, {}], [users.tk, {}], [users.board, {}],
+  ]
+  for (const [user, scope] of cases) {
+    const [months, ...reports] = await Promise.all([call(user, 'arus_bulanan', { tahun: 2025, ...scope }), ...ranges.map((r) => call(user, 'laporan_ringkas', { ...r, ...scope }))])
+    assert.deepEqual(months.map((m) => m.bulan), ranges.map((r) => r.dari))
+    reports.forEach((raw, i) => {
+      const held = raw.dana.reduce((n, f) => n + cents(f.saldo_akhir), 0)
+      assert.deepEqual([cents(months[i].masuk), cents(months[i].keluar), cents(months[i].saldo)], [cents(raw.total.penerimaan), cents(raw.total.pengeluaran), held], months[i].bulan)
+    })
+  }
+  const march = (await call(users.tk, 'arus_bulanan', { tahun: 2025 }))[2]
+  const tk = (await report(users.chair, { id_divisi: id.PDK, id_unit: id['PDK/TK'] })).total
+  assert.deepEqual([cents(march.masuk), cents(march.keluar)], [cents(tk.penerimaan), cents(tk.pengeluaran)]) // TK only
+  assert.ok(march.masuk >= 500_000)
+})
+
+test('arus_bulanan is closed for admin, other divisions and strange years', async () => {
+  const admin = await createUser('r-admin', [{ peran: 'admin' }])
+  await assert.rejects(call(admin, 'arus_bulanan', { tahun: 2025 }), /tidak berwenang/)
+  await assert.rejects(call(users.chair, 'arus_bulanan', { tahun: 0 }), /Periksa tahunnya/)
+  const outside = await call(users.tk, 'arus_bulanan', { tahun: 2025, id_divisi: id.UMU })
+  assert.ok(outside.every((m) => !m.masuk && !m.keluar && !m.saldo))
+})

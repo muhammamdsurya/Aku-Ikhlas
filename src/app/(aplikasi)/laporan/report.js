@@ -1,17 +1,19 @@
 'use client'
 import { ArrowDownLeft, ArrowUpRight, ChartPie, FileSpreadsheet, Newspaper, Share2 } from 'lucide-react'
+import Figure from '@/components/figure'
 import { Button, Notice } from '@/components/form'
 import Link from '@/components/link'
 import QueryState from '@/components/query-state'
 import { useSession } from '@/components/session-provider'
-import { formatDate, formatRupiah, today } from '@/lib/format'
-import { advancesByAge, buildReport } from '@/lib/report'
+import { formatDate, today } from '@/lib/format'
+import { monthRange, periodKind, periodName } from '@/lib/period'
+import { advancesByAge, buildReport, monthlySection } from '@/lib/report'
 import { saveReportExcel, shareReportPdf } from '@/lib/report-export'
 import { must, rpc } from '@/lib/rpc'
 import { supabase } from '@/lib/supabase'
 import { useAction } from '@/lib/use-action'
 import { useQuery } from '@/lib/use-query'
-import { useReportFilter } from '@/lib/use-report-filter'
+import { useReportChoices, useReportFilter, yearArgs } from '@/lib/use-report-filter'
 import Entries from './entries'
 import Filters from './filters'
 import Section from './section'
@@ -28,19 +30,15 @@ function openAdvances({ divisionId, unitId, programId }) {
 export default function Report() {
   const { user, role } = useSession()
   const { filter, args, open, change } = useReportFilter()
-  const choices = useQuery(async () => {
-    const [divisions, programs] = await Promise.all([
-      supabase.from('divisi').select('id, nama, unit(id, nama)').order('nama'),
-      supabase.from('program').select('id, nama, id_divisi, id_unit').order('nama'),
-    ])
-    return { data: { divisions: divisions.data, programs: programs.data }, error: divisions.error ?? programs.error }
-  })
+  const choices = useReportChoices()
   const key = JSON.stringify(args)
   const report = useQuery(
     () =>
-      Promise.all([rpc('laporan_ringkas', args), openAdvances(filter)]).then(
-        ([raw, advances]) => {
+      Promise.all([rpc('laporan_ringkas', args), openAdvances(filter), periodKind(filter) === 'year' ? rpc('arus_bulanan', yearArgs(args)) : []]).then(
+        ([raw, advances, months]) => {
           const model = buildReport(raw, filter)
+          const monthly = monthlySection(months)
+          if (monthly.rows.length) model.sections.unshift(monthly)
           if (advances.length) model.sections.push(advancesByAge(advances, today()))
           return { data: [{ ...model, key }] }
         },
@@ -57,7 +55,7 @@ export default function Report() {
   const name = (list, id) => list?.find((x) => x.id === id)?.nama
   const division = choices.data?.divisions.find((d) => d.id === filter.divisionId)
   const details = {
-    name: `Laporan ${filter.from} ${filter.to}`,
+    name: `Laporan ${periodName(filter)}`,
     user,
     sections: model?.sections,
     info: [
@@ -66,6 +64,10 @@ export default function Report() {
       ['Unit', name(division?.unit, filter.unitId)],
       ['Program', name(choices.data?.programs, filter.programId)],
     ],
+  }
+  const openMonth = (day) => {
+    const [from, to] = monthRange(day)
+    change({ from, to }, true)
   }
   if (row) return <Entries row={row} filter={filter} onBack={() => window.history.back()} />
 
@@ -77,7 +79,7 @@ export default function Report() {
           <div className="enter grid gap-4 lg:grid-cols-2">
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-2">
               <Figure icon={ArrowDownLeft} label="Uang masuk" value={m.income} />
-              <Figure icon={ArrowUpRight} label="Uang keluar" value={m.expense} accent />
+              <Figure icon={ArrowUpRight} label="Uang keluar" value={m.expense} tone="out" />
             </div>
             <div className="grid grid-cols-3 gap-3 *:px-2 lg:col-span-2">
               <Button busy={busy} disabled={!m.sections.length || !choices.data} onClick={() => run(() => shareReportPdf(details))}>
@@ -99,7 +101,7 @@ export default function Report() {
                 key={s.id}
                 section={s}
                 onOpen={
-                  !m.canOpen || s.id === 'muka' ? undefined : s.id === 'pemilik' ? (r) => r.owner && change(filter.divisionId ? { unitId: r.owner } : { divisionId: r.owner }, true) : (r) => change({ open: r.key }, true)
+                  s.id === 'bulan' ? (r) => openMonth(r.month) : !m.canOpen || s.id === 'muka' ? undefined : s.id === 'pemilik' ? (r) => r.owner && change(filter.divisionId ? { unitId: r.owner } : { divisionId: r.owner }, true) : (r) => change({ open: r.key }, true)
                 }
               />
             ))}
@@ -108,19 +110,5 @@ export default function Report() {
         )}
       </QueryState>
     </div>
-  )
-}
-
-function Figure({ icon: Icon, label, value, accent }) {
-  return (
-    <section className={`flex items-center gap-4 rounded-kartu p-4 text-white shadow-kartu sm:p-5 ${accent ? 'bg-aksen-tombol' : 'pattern'}`}>
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15">
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-white/90">{label}</p>
-        <p className="text-2xl leading-tight font-bold break-words tabular-nums lg:text-3xl">{formatRupiah(value)}</p>
-      </div>
-    </section>
   )
 }

@@ -56,9 +56,10 @@ function MoneyHome() {
                   <Flow icon={ArrowDownLeft} label="Masuk" value={m.income} />
                   <Flow icon={ArrowUpRight} label="Keluar" value={m.expense} />
                 </div>
-                <Link href="/laporan" className="justify-self-start text-sm font-medium text-white underline underline-offset-4">
-                  {formatMonth(month)}
-                </Link>
+                <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium *:underline *:underline-offset-4">
+                  <Link href="/laporan">{formatMonth(month)}</Link>
+                  <Link href="/dashboard">Dashboard</Link>
+                </div>
               </section>
               <Work />
               {WORKERS.includes(role) && <DueReports />}

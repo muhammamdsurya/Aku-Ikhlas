@@ -1,5 +1,5 @@
 import {
-  ArrowDownLeft, ArrowUpRight, Bell, Building2, ChartPie, CircleHelp, ClipboardCheck, FileSearch,
+  ArrowDownLeft, ArrowUpRight, Bell, Building2, ChartColumn, ChartPie, CircleHelp, ClipboardCheck, FileSearch,
   FileText, HandCoins, House, Landmark, LayoutGrid, ListChecks, Newspaper, Receipt, Settings2,
   SquarePen, Target, UserRound, Users,
 } from 'lucide-react'
@@ -18,6 +18,7 @@ export const ROUTES = {
   '/rekening': { title: 'Rekening', icon: Landmark },
   '/rekening/detail': { title: 'Buku mutasi', icon: Landmark },
   '/rekening/rekonsiliasi': { title: 'Rekonsiliasi', icon: ListChecks },
+  '/dashboard': { title: 'Dashboard', icon: ChartColumn },
   '/laporan': { title: 'Laporan', icon: ChartPie },
   '/laporan/papan': { title: 'Papan pengumuman', icon: Newspaper },
   '/program': { title: 'Program', icon: Target },
@@ -50,14 +51,14 @@ export const MENU = {
 
 /** Allowed pages that do not fit in the bottom menu. */
 const EXTRA = {
-  staf: ['/rekening', '/laporan', '/program'],
-  panitia: ['/program', '/laporan'],
-  kepala: ['/penerimaan', '/pengajuan', '/rekening', '/program'],
-  sekretaris: ['/penerimaan', '/pengajuan', '/rekening', '/program'],
-  bendahara: ['/penerimaan', '/pengajuan', '/laporan', '/program', '/master'],
-  ketua: ['/penerimaan', '/pengajuan', '/program', '/master', '/audit'],
-  pengawas: ['/pengajuan', '/rekening', '/program'],
-  pembina: [],
+  staf: ['/dashboard', '/rekening', '/laporan', '/program'],
+  panitia: ['/dashboard', '/program', '/laporan'],
+  kepala: ['/dashboard', '/penerimaan', '/pengajuan', '/rekening', '/program'],
+  sekretaris: ['/dashboard', '/penerimaan', '/pengajuan', '/rekening', '/program'],
+  bendahara: ['/dashboard', '/penerimaan', '/pengajuan', '/laporan', '/program', '/master'],
+  ketua: ['/dashboard', '/penerimaan', '/pengajuan', '/program', '/master', '/audit'],
+  pengawas: ['/dashboard', '/pengajuan', '/rekening', '/program'],
+  pembina: ['/dashboard'],
   admin: [],
 }
 const COMMON = ['/notifikasi', '/profil', '/bantuan', '/lainnya']

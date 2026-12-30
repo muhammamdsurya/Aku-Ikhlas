@@ -13,7 +13,7 @@ export default {
     if (error) throw error
     if (!allowed) return Response.json({ status: 'terlalu_sering' })
 
-    await sendCode(ctx.supabaseAdmin, email, 'Kode masuk Keuangan Al-Ikhlas', code)
+    await sendCode(ctx.supabaseAdmin, email, 'Kode masuk Aku-Ikhlas', code)
     return Response.json({ status: 'terkirim' })
   }),
 }

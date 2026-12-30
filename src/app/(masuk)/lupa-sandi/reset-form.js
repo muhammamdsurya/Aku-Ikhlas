@@ -55,8 +55,9 @@ export default function ResetForm() {
       {email ? (
         <form key="save" onSubmit={(e) => run(e, savePassword)} className="grid gap-5">
           {!error && <Notice tone="info">Jika {email} terdaftar, kodenya sudah dikirim.</Notice>}
-          <Field label="Kode 6 angka">
-            <CodeInput name="code" />
+          {/* Supabase sets the length of this code, 6 to 10 digits */}
+          <Field label="Kode dari email">
+            <CodeInput name="code" pattern="[0-9]{6,10}" maxLength={10} />
           </Field>
           <Field label="Kata sandi baru" hint="Minimal 10 karakter">
             <PasswordInput name="password" autoComplete="new-password" minLength={10} required />

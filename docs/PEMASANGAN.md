@@ -3,9 +3,14 @@
 Semua akun memakai email yayasan. Kunci diisi sendiri oleh pemilik akun, jangan dikirim lewat chat dan jangan masuk ke Git.
 Data dan pengguna uji tidak boleh masuk ke proyek produksi, jadi jangan menjalankan `npm run setup` untuk produksi.
 
+Kumpulkan semua kunci di file `.env.produksi` di folder ini (tidak ikut ke Git). Isinya terbagi tiga: Vercel, Supabase, dan GitHub.
+Kunci VAPID, `RAHASIA_CADANGAN`, dan `KUNCI_CADANGAN` di dalamnya sudah dibuatkan, jadi dua perintah pembuat kunci di bawah
+hanya perlu bila file itu hilang.
+
 ## 1. Supabase
 
-1. Buat proyek baru di supabase.com, wilayah Singapore. Simpan kata sandi basis datanya.
+1. Buat proyek baru di supabase.com, wilayah **Southeast Asia (Singapore)**. Wilayah tidak bisa diganti setelah proyek dibuat.
+   Simpan kata sandi basis datanya.
 2. Hubungkan dan kirim struktur basis data, lalu fungsinya:
 
 ```powershell
@@ -17,12 +22,14 @@ npx supabase link --project-ref REF_PROYEK
 ```
 
 ```powershell
-npx supabase db push
+npx supabase db push --remote --include-seed
 ```
 
 ```powershell
 npx supabase functions deploy --use-api
 ```
+
+`--remote` wajib, tanpa itu yang diisi adalah basis data lokal. `--include-seed` mengirim divisi dan unit awal (PRD 3.1).
 
 Jangan memakai `supabase config push`. File itu berisi alamat komputer lokal.
 
@@ -45,7 +52,7 @@ Jangan memakai `supabase config push`. File itu berisi alamat komputer lokal.
 | Nama | Isi |
 | --- | --- |
 | `RESEND_API_KEY` | dari Resend, izin kirim saja |
-| `EMAIL_PENGIRIM` | misalnya `Keuangan Al-Ikhlas <keuangan@al-ikhlas.xyz>` |
+| `EMAIL_PENGIRIM` | misalnya `Aku-Ikhlas <keuangan@al-ikhlas.xyz>` |
 | `SEND_EMAIL_HOOK_SECRET` | dari langkah 4, lengkap dengan `v1,whsec_` |
 | `VAPID_PRIVATE_KEY` | kunci privat dari perintah di bawah |
 | `APP_URL` | alamat aplikasi, `https://`, tanpa garis miring di akhir |
@@ -138,3 +145,42 @@ GitHub, **Settings > Secrets and variables > Actions**:
 - Pasang aplikasi ke layar utama, nyalakan notifikasi, lalu kirim satu pengajuan uji dan batalkan.
 - GitHub > Actions > Cadangan malam > **Run workflow**, lalu Beranda admin menampilkan Berhasil.
 - Lakukan satu kali pemulihan ke proyek percobaan: [PEMULIHAN.md](PEMULIHAN.md).
+
+## 7. Data demo
+
+Hanya untuk proyek Supabase khusus demo, bukan untuk pembukuan asli (PRD 11). Data yang sudah masuk tidak bisa dihapus lewat aplikasi.
+
+1. Selesaikan langkah 1 dan 2 di proyek demo. Langkah 4 tidak perlu.
+2. Buka [supabase/demo.sql](../supabase/demo.sql), isi `email_demo` (alamat Gmail yang bisa dibuka) dan `sandi_demo` di bagian atas.
+   Jangan menyimpan isian itu ke Git.
+3. Tempel semua isinya di SQL Editor, lalu **Run** sekali.
+
+Masuk dengan `nama+AKUN@gmail.com`, misalnya `nama+ketua@gmail.com`. Semua kode masuk ke satu kotak surat itu.
+
+Daftar yang bisa dibagikan ada di [AKUN-DEMO.md](AKUN-DEMO.md). Berkas ini dan `demo.sql` hanya ada di komputer pembuat,
+tidak dikirim ke GitHub, karena diisi sandi.
+
+Alur yang enak ditunjukkan: `staf.dkm` membuat pengajuan, `kepala.dkm` menyetujui, `bendahara` memeriksa, `ketua` menyetujui bila di atas Rp2.000.000,
+lalu `bendahara` mencairkan.
+
+## 8. Memperbarui aplikasi
+
+Jalankan setiap kali ada versi baru. `--include-seed` tidak dipakai lagi.
+
+```powershell
+npx supabase db push --remote
+```
+
+```powershell
+npx supabase functions deploy --use-api
+```
+
+Terakhir kirim kode ke GitHub, lalu Vercel membuat versi baru sendiri.
+
+## 9. Notifikasi tidak mau menyala
+
+| Pesan | Yang dilakukan |
+| --- | --- |
+| `NotAllowedError` | HP: Setelan > Aplikasi > Chrome (dan Aku-Ikhlas) > Notifikasi > izinkan |
+| `AbortError` | Matikan VPN, DNS pribadi, atau pemblokir iklan. Coba jaringan lain. Di Brave, nyalakan "Use Google services for push messaging" |
+| `InvalidAccessError` | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` di Vercel salah atau kosong. Perbaiki, lalu Redeploy |

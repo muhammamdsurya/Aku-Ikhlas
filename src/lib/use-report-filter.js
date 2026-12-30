@@ -1,6 +1,9 @@
 import { useSearchParams } from 'next/navigation'
 import { useSession } from '@/components/session-provider'
-import { monthEnd, today } from './format'
+import { today } from './format'
+import { monthRange } from './period'
+import { supabase } from './supabase'
+import { useQuery } from './use-query'
 
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') && !Number.isNaN(Date.parse(s))
 const isId = (s) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s ?? '')
@@ -10,12 +13,12 @@ export function useReportFilter() {
   const params = useSearchParams()
   const { scope } = useSession()
   const id = (name) => (isId(params.get(name)) ? params.get(name) : undefined)
-  const month = `${today().slice(0, 7)}-01`
+  const [first, last] = monthRange(today())
   const [from, to] = [params.get('dari'), params.get('sampai')]
   const valid = isDate(from) && isDate(to) && from <= to
   const filter = {
-    from: valid ? from : month,
-    to: valid ? to : monthEnd(month),
+    from: valid ? from : first,
+    to: valid ? to : last,
     divisionId: scope.divisionId ?? id('divisi'),
     unitId: scope.unitIds?.length === 1 ? scope.unitIds[0] : id('unit'),
     programId: scope.programId ?? id('program'),
@@ -30,3 +33,16 @@ export function useReportFilter() {
   const args = { dari: filter.from, sampai: filter.to, id_divisi: filter.divisionId ?? null, id_unit: filter.unitId ?? null, id_program: filter.programId ?? null }
   return { filter, args, open: params.get('lihat'), change }
 }
+
+/** Divisions with units, and programs, for the filter. */
+export const useReportChoices = () =>
+  useQuery(async () => {
+    const [divisions, programs] = await Promise.all([
+      supabase.from('divisi').select('id, nama, unit(id, nama)').order('nama'),
+      supabase.from('program').select('id, nama, id_divisi, id_unit').order('nama'),
+    ])
+    return { data: { divisions: divisions.data, programs: programs.data }, error: divisions.error ?? programs.error }
+  })
+
+/** Arguments of arus_bulanan for the same filter */
+export const yearArgs = ({ dari, id_divisi, id_unit, id_program }) => ({ tahun: Number(dari.slice(0, 4)), id_divisi, id_unit, id_program })

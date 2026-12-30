@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'
 import { readSheet } from 'read-excel-file/node'
-import { formatRupiah } from '../../src/lib/format.js'
+import { formatRupiah, today } from '../../src/lib/format.js'
 import { attach, call, createAccount, createUser, loadMaster, loadUnits, receive } from '../db/helpers.js'
 import { openAs } from './auth.js'
 
+test.describe.configure({ mode: 'default' }) // one worker, the tests share the figures of April 2025
 let id, master, staff, treasurer
 test.beforeAll(async () => {
   ;[id, master] = await Promise.all([loadUnits(), loadMaster()])
@@ -61,8 +62,8 @@ test('UT-35 (FR-6.7) screen, PDF and Excel show the same figures', async ({ page
     await download.saveAs(path)
     return download.suggestedFilename()
   }
-  expect(await save('PDF', 'test-results/laporan.pdf')).toBe('Laporan 2025-04-01 2025-04-30.pdf')
-  expect(await save('Excel', 'test-results/laporan.xlsx')).toBe('Laporan 2025-04-01 2025-04-30.xlsx')
+  expect(await save('PDF', 'test-results/laporan.pdf')).toBe('Laporan April 2025.pdf')
+  expect(await save('Excel', 'test-results/laporan.xlsx')).toBe('Laporan April 2025.xlsx')
 
   const pdf = pdfText('test-results/laporan.pdf')
   const sheet = await readSheet('test-results/laporan.xlsx')
@@ -111,6 +112,8 @@ test('FR-6.5 the board fits one page and holds no donor', async ({ page }) => {
 })
 
 test('FR-6.1 8.3 home per role', async ({ page, browser }) => {
+  const account = await createAccount(id.PDK)
+  await receive(staff, treasurer, { nilai: 10_000, tanggal: today(), id_divisi: id.PDK, id_rekening: account.id, id_jenis_dana: master.fund['Infaq rutin (GEBU)'], id_kategori: master.category['masuk/SPP'] })
   await openAs(page, treasurer)
   await expect(page.getByText('Saldo rekening')).toBeVisible()
   await page.getByRole('link', { name: 'Cairkan' }).click()
@@ -126,4 +129,52 @@ test('FR-6.1 8.3 home per role', async ({ page, browser }) => {
   await see([{ peran: 'ketua' }], ['Per divisi', 'Alokasi'])
   await see([{ peran: 'pembina' }], ['Saldo rekening', 'Saldo dana'])
   await see([{ peran: 'admin' }], ['Pengguna aktif', 'Cadangan malam', 'Kuota'])
+})
+
+test('any month or year can be chosen and saved, the year has a table per month', async ({ page }) => {
+  await openAs(page, treasurer, `/laporan?dari=2025-04-01&sampai=2025-04-30&divisi=${id.PDK}`)
+  await page.getByRole('button', { name: 'Bulan sebelumnya' }).click()
+  await expect(page.getByText('Maret 2025')).toBeVisible()
+  await page.getByRole('button', { name: 'Tahunan' }).click()
+  const monthly = page.getByRole('region', { name: 'Per bulan' })
+  const [april] = (await call(treasurer, 'arus_bulanan', { tahun: 2025, id_divisi: id.PDK })).filter((m) => m.bulan === '2025-04-01')
+  await expect(monthly.getByRole('button', { name: /April 2025/ })).toContainText(formatRupiah(april.masuk))
+  const save = async (button, path) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()])
+    await download.saveAs(path)
+    return download.suggestedFilename()
+  }
+  expect(await save('PDF', 'test-results/tahunan.pdf')).toBe('Laporan 2025.pdf')
+  expect(await save('Excel', 'test-results/tahunan.xlsx')).toBe('Laporan 2025.xlsx')
+  const pdf = pdfText('test-results/tahunan.pdf')
+  for (const text of ['Per bulan', 'April 2025', formatRupiah(april.masuk)]) expect(pdf).toContain(text)
+  const line = (await readSheet('test-results/tahunan.xlsx')).find((r) => r[0] === 'April 2025')
+  expect(line.slice(1, 4)).toEqual([april.masuk, april.keluar, april.masuk - april.keluar])
+
+  await monthly.getByRole('button', { name: /April 2025/ }).click()
+  await expect(page).toHaveURL(/dari=2025-04-01&sampai=2025-04-30/)
+  await page.goBack()
+  await expect(monthly).toBeVisible()
+})
+
+test('dashboard: chart, figures and report agree', async ({ page, browser }) => {
+  await openAs(page, treasurer, `/dashboard?dari=2025-01-01&sampai=2025-12-31&divisi=${id.PDK}`)
+  const months = await call(treasurer, 'arus_bulanan', { tahun: 2025, id_divisi: id.PDK })
+  const chart = page.getByRole('group', { name: 'Arus kas per bulan' })
+  await expect(chart.getByRole('button')).toHaveCount(12)
+  const april = months[3]
+  await chart.getByRole('button', { name: /^April 2025/ }).click()
+  await expect(chart.getByRole('button', { pressed: true })).toHaveAccessibleName(`April 2025: Masuk ${formatRupiah(april.masuk)}, Keluar ${formatRupiah(april.keluar)}`)
+  await expect(page.getByRole('main').getByText(formatRupiah(april.saldo), { exact: true }).first()).toBeVisible()
+  const total = months.reduce((n, m) => n + m.masuk, 0)
+  await expect(page.getByRole('main').getByText('Uang masuk', { exact: true }).first().locator('..')).toContainText(formatRupiah(total))
+  await page.getByRole('link', { name: 'Laporan April 2025' }).click()
+  await expect(page.getByRole('region', { name: 'Uang masuk', exact: true })).toContainText(formatRupiah(april.masuk))
+
+  const guest = await (await browser.newContext()).newPage()
+  await openAs(guest, await createUser('layar-pembina', [{ peran: 'pembina' }]))
+  await guest.getByRole('link', { name: 'Dashboard' }).click()
+  await expect(guest.getByRole('group', { name: 'Arus kas per bulan' })).toBeVisible()
+  await expect(guest.getByRole('region', { name: 'Uang masuk' }).getByRole('button')).toHaveCount(0)
+  await guest.context().close()
 })

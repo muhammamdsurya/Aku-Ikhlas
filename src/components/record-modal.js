@@ -8,7 +8,7 @@ import { Button, Check, Field, Modal, MoneyInput, Notice } from './form'
 /**
  * Adds, edits and deletes one row of a table the user may write to directly.
  * Field: { name, label, type: text | money | select | check, options: [[value, label]], fixed, when, read, write }.
- * `fixed` fields are set once, `when(values)` hides a field, `read`/`write` convert between row and input.
+ * `fixed` fields are set once, `auto(values)` fills a new row from the other fields, `when(values)` hides a field, `read`/`write` convert between row and input.
  */
 export default function RecordModal({ title, table, row, fields, extra, onClose, onSaved }) {
   const read = (f) => (f.read ? f.read(row) : row[f.name]) ?? f.initial
@@ -31,12 +31,11 @@ export default function RecordModal({ title, table, row, fields, extra, onClose,
     const form = new FormData(event.currentTarget)
     const next = {}
     for (const f of fields) {
-      if (f.fixed && row.id) continue
+      if ((f.fixed || f.auto) && row.id) continue
       const raw = shown.includes(f) ? form.get(f.name) : null
       let value = raw?.trim() || null
       if (f.type === 'check') value = raw !== null
       if (f.type === 'money') value = parseMoney(raw)
-      if (f.upper) value = value?.toUpperCase()
       Object.assign(next, f.write ? f.write(value) : { [f.name]: value })
     }
     run(row.id ? supabase.from(table).update(next).eq('id', row.id) : supabase.from(table).insert({ ...next, ...extra }))
@@ -58,7 +57,9 @@ export default function RecordModal({ title, table, row, fields, extra, onClose,
           const props = { name: f.name, defaultValue: read(f) ?? '', required: f.required, disabled }
           return (
             <Field key={f.name} label={f.label} hint={f.hint}>
-              {f.type === 'money' ? (
+              {f.auto ? (
+                <input name={f.name} value={row.id ? read(f) : f.auto(values)} readOnly tabIndex={-1} className="bg-gray-100!" />
+              ) : f.type === 'money' ? (
                 <MoneyInput {...props} />
               ) : f.type === 'select' ? (
                 <select {...props}>
@@ -70,7 +71,7 @@ export default function RecordModal({ title, table, row, fields, extra, onClose,
                   ))}
                 </select>
               ) : (
-                <input {...props} autoComplete="off" inputMode={f.inputMode} pattern={f.pattern} title={f.hint} maxLength={f.maxLength ?? 120} className={f.upper ? 'uppercase' : ''} />
+                <input {...props} autoComplete="off" inputMode={f.inputMode} pattern={f.pattern} title={f.hint} maxLength={f.maxLength ?? 120} />
               )}
             </Field>
           )

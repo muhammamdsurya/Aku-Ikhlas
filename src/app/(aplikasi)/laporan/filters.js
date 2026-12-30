@@ -1,23 +1,21 @@
 'use client'
 import { useState } from 'react'
 import { Field } from '@/components/form'
+import MonthPicker from '@/components/month-picker'
 import { useSession } from '@/components/session-provider'
 import Tabs from '@/components/tabs'
-import { addMonths, monthEnd, today } from '@/lib/format'
+import { today } from '@/lib/format'
+import { monthRange, periodKind, yearRange } from '@/lib/period'
 
-const month = () => `${today().slice(0, 7)}-01`
-const PERIODS = {
-  month: ['Bulan ini', () => [month(), monthEnd(month())]],
-  last: ['Bulan lalu', () => [addMonths(month(), -1), monthEnd(addMonths(month(), -1))]],
-  year: ['Tahun ini', () => [`${today().slice(0, 4)}-01-01`, `${today().slice(0, 4)}-12-31`]],
-  custom: ['Atur'],
-}
+const PERIODS = [['month', 'Bulanan'], ['year', 'Tahunan'], ['custom', 'Atur']]
+const RANGE = { month: monthRange, year: yearRange }
 
-/** FR-6.2. `choices` is { divisions, programs }. Pembina only picks the period (A-6). */
-export default function Filters({ filter, choices, onChange, combined }) {
+/** FR-6.2. `choices` is { divisions, programs }. Pembina only picks the period (A-6). `yearly` offers years only. */
+export default function Filters({ filter, choices, onChange, combined, yearly }) {
   const { scope } = useSession()
-  const preset = Object.keys(PERIODS).find((k) => PERIODS[k][1]?.().join() === `${filter.from},${filter.to}`)
-  const [custom, setCustom] = useState(!preset)
+  const [custom, setCustom] = useState(false)
+  const kind = yearly ? 'year' : custom ? 'custom' : periodKind(filter)
+  const pick = (range) => onChange({ from: range[0], to: range[1] })
   const division = choices.divisions.find((d) => d.id === filter.divisionId)
   const units = division?.unit.filter((u) => !scope.unitIds || scope.unitIds.includes(u.id)) ?? []
   const programs = choices.programs.filter((p) => (!filter.divisionId || p.id_divisi === filter.divisionId) && (!filter.unitId || p.id_unit === filter.unitId))
@@ -36,19 +34,25 @@ export default function Filters({ filter, choices, onChange, combined }) {
     )
   return (
     <div className="grid gap-4">
-      <Tabs
-        label="Periode"
-        items={Object.entries(PERIODS).map(([key, [label]]) => [key, label])}
-        value={custom ? 'custom' : preset}
-        onChange={(key) => {
-          setCustom(key === 'custom')
-          if (key === 'custom') return
-          const [from, to] = PERIODS[key][1]()
-          onChange({ from, to })
-        }}
-      />
+      {!yearly && (
+        <Tabs
+          label="Periode"
+          items={PERIODS}
+          value={kind}
+          onChange={(key) => {
+            setCustom(key === 'custom')
+            if (key === 'month') pick(monthRange(today()))
+            if (key === 'year') pick(yearRange(filter.from))
+          }}
+        />
+      )}
+      {kind !== 'custom' && (
+        <div className="rounded-kartu bg-white p-2 shadow-kartu">
+          <MonthPicker yearly={kind === 'year'} value={RANGE[kind](filter.from)[0]} max={RANGE[kind](today())[0]} onChange={(day) => pick(RANGE[kind](day))} />
+        </div>
+      )}
       <div className="grid gap-3 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
-        {custom && (
+        {kind === 'custom' && (
           <>
             <Field label="Dari">
               <input type="date" value={filter.from} max={filter.to} onChange={(e) => e.target.value && onChange({ from: e.target.value, to: filter.to })} className="min-w-0" />

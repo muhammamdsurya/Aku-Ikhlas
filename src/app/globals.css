@@ -8,6 +8,8 @@
   --aksen: #f97316; /* never behind white text */
   --aksen-tombol: #c2410c;
   --bahaya: #b91c1c;
+  --grafik-masuk: #0d9488; /* chart pair, checked for colour blindness */
+  --grafik-keluar: #ea580c;
   --teks: #1f2937;
   --latar: #f9fafb;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.09'%3E%3Cpath d='M18 18h36v36H18z'/%3E%3Cpath d='M36 10.5 61.5 36 36 61.5 10.5 36z'/%3E%3Cpath d='M36 0v10.5M36 61.5V72M0 36h10.5M61.5 36H72'/%3E%3C/svg%3E");
@@ -20,6 +22,8 @@
   --color-aksen: var(--aksen);
   --color-aksen-tombol: var(--aksen-tombol);
   --color-bahaya: var(--bahaya);
+  --color-grafik-masuk: var(--grafik-masuk);
+  --color-grafik-keluar: var(--grafik-keluar);
   --color-teks: var(--teks);
   --color-latar: var(--latar);
   --font-sans: var(--font-poppins), system-ui, sans-serif;

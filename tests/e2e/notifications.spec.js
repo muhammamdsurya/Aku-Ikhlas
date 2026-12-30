@@ -49,6 +49,10 @@ test('FR-7.4 PW-5 a phone is registered on request and forgotten at sign-out', a
     PushManager.prototype.getSubscription = async () => (localStorage.getItem('test_push') ? make() : null)
     PushManager.prototype.subscribe = async (options) => {
       if (!options.applicationServerKey || !options.userVisibleOnly) throw new Error('bad options')
+      if (!window.refused) {
+        window.refused = true // Chrome's push service may refuse the first time
+        throw new DOMException('Registration failed - push service error', 'AbortError')
+      }
       localStorage.setItem('test_push', '1')
       return make()
     }

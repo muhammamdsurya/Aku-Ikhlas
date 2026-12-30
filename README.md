@@ -1,4 +1,4 @@
-# Keuangan Al-Ikhlas
+# Aku-Ikhlas
 
 Internal finance app for Yayasan Al-Ikhlas. Specification: [PRD.md](PRD.md). Decisions: [DECISIONS.md](DECISIONS.md).
 

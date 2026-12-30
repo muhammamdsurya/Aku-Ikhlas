@@ -5,7 +5,7 @@ jadi data yang sedang dipakai tidak bisa tertimpa. Perlu Docker dan salinan repo
 
 ## Langkah
 
-1. Buat proyek Supabase baru, lalu `npx supabase link --project-ref REF_BARU` dan `npx supabase db push`.
+1. Buat proyek Supabase baru, lalu `npx supabase link --project-ref REF_BARU` dan `npx supabase db push --remote`.
    Jangan menambah pengguna. Bila ada migrasi yang lebih baru dari cadangan, pakai versi kode pada tanggal cadangan itu dulu.
 2. Buat file `.env.pemulihan` di folder ini (tidak ikut ke Git). Tanpa tanda kutip:
 

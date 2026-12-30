@@ -3,9 +3,27 @@ node_modules/
 out/
 test-results/
 playwright-report/
+next-env.d.ts
+AGENTS.md
+*.log
+
+# Keys and tokens
 .env*
 !.env.example
+*.pem
+*.key
+*.p12
+.vercel/
+.claude/settings.local.json
 supabase/.temp/
 supabase/.branches/
-AGENTS.md
-next-env.d.ts
+
+# Filled in by hand with a real address and password
+docs/AKUN-DEMO.md
+supabase/demo.sql
+
+# Exports and backups hold donor data
+*.xlsx
+*.csv
+*.dump
+*.sql.gz

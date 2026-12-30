@@ -4,18 +4,13 @@ import { Building2, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/form'
 import QueryState from '@/components/query-state'
 import RecordModal from '@/components/record-modal'
+import { divisionCode } from '@/lib/division-code'
 import { supabase } from '@/lib/supabase'
 import { useQuery } from '@/lib/use-query'
 
 const ACTIVE = { name: 'aktif', label: 'Aktif', type: 'check' }
-const FIELDS = {
-  divisi: [{ name: 'kode', label: 'Kode', maxLength: 5, upper: true, required: true }, { name: 'nama', label: 'Nama', required: true }, ACTIVE],
-  unit: [
-    { name: 'nama', label: 'Nama', required: true },
-    { name: 'pembukuan_terpisah', label: 'Rekening dan laporan sendiri', type: 'check', initial: false, fixed: true },
-    ACTIVE,
-  ],
-}
+const NAME = { name: 'nama', label: 'Nama', required: true }
+const UNIT = [NAME, { name: 'pembukuan_terpisah', label: 'Rekening dan laporan sendiri', type: 'check', initial: false, fixed: true }, ACTIVE]
 
 export default function DivisionList() {
   const divisions = useQuery(() =>
@@ -27,10 +22,12 @@ export default function DivisionList() {
       .order('nama', { referencedTable: 'unit' }),
   )
   const [edit, setEdit] = useState(null) // { table, row, divisionId }
+  const codes = divisions.data?.map((d) => d.kode) ?? []
+  const division = [NAME, { name: 'kode', label: 'Kode otomatis', auto: (values) => divisionCode(values.nama ?? '', codes) }, ACTIVE]
 
   return (
     <div className="grid gap-4">
-      <Button variant="accent" onClick={() => setEdit({ table: 'divisi', row: {} })} className="justify-self-end">
+      <Button variant="accent" disabled={!divisions.data} onClick={() => setEdit({ table: 'divisi', row: {} })} className="justify-self-end">
         <Plus className="size-5" aria-hidden="true" />
         Tambah divisi
       </Button>
@@ -83,7 +80,7 @@ export default function DivisionList() {
           title={`${edit.row.id ? 'Ubah' : 'Tambah'} ${edit.table}`}
           table={edit.table}
           row={edit.row}
-          fields={FIELDS[edit.table]}
+          fields={edit.table === 'unit' ? UNIT : division}
           extra={edit.table === 'unit' ? { id_divisi: edit.divisionId } : undefined}
           onClose={() => setEdit(null)}
           onSaved={() => {

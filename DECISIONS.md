@@ -81,3 +81,9 @@ Answers and readings that PRD.md does not state.
 | Google Drive access | `drive.file`, so the job sees only its own files |
 | `catat_cadangan(berhasil)` | Extra function for `lapor-cadangan`, not callable by users |
 | Security headers | `vercel.json`, used by the screen tests too |
+| App name (2026-12-30, user) | Aku-Ikhlas. "Yayasan Al-Ikhlas" stays the name of the foundation on reports |
+| Reset code length | The reset form takes 6 to 10 digits, because Supabase Auth sets that length. The sign-in OTP is our own and stays 6 |
+| Division code (user) | Made from the name when a division is added, never changed by a rename, because `UMU` carries the rights of the secretary |
+| Report period (user) | Any month or any year. The yearly report also has a table per month |
+| Dashboard (user) | Outside the PRD. `arus_bulanan` uses the scope and the rules of `laporan_ringkas`: no titipan and no saldo awal in the totals. Open to every role with a report |
+| Turning on notifications | Three tries on `AbortError`. A new Chrome needed 25 to 34 seconds for its first registration at Google |

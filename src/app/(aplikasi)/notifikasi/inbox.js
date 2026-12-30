@@ -80,7 +80,7 @@ function PhoneSwitch() {
         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white/15">
           <Icon className="size-6" aria-hidden="true" />
         </span>
-        <p className="min-w-40 flex-1 font-semibold">{text}</p>
+        <p className="min-w-40 flex-1 font-semibold">{busy && state === 'off' ? 'Menghubungkan, bisa sampai 1 menit' : text}</p>
         {state === 'off' && (
           <Button variant="accent" busy={busy} onClick={() => change(turnOnPush)}>
             Nyalakan

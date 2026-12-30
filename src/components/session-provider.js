@@ -158,7 +158,7 @@ export default function SessionProvider({ children }) {
   if (value?.role) return <SessionContext value={value}>{children}</SessionContext>
   return (
     <div className="pattern grid min-h-dvh place-content-center justify-items-center gap-6 p-6 text-center text-white">
-      <Image src="/lambang.png" alt="Al-Ikhlas" width={96} height={96} priority className={`rounded-kartu ${value || state.failed ? '' : 'animate-pulse'}`} />
+      <Image src="/lambang.png" alt="Aku-Ikhlas" width={96} height={96} priority className={`rounded-kartu ${value || state.failed ? '' : 'animate-pulse'}`} />
       {state.failed && (
         <>
           <p className="text-lg font-semibold">Tidak tersambung. Periksa internet Anda.</p>
