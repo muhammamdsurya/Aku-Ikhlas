@@ -4,36 +4,48 @@ import { useSession } from '@/components/session-provider'
 import Tabs from '@/components/tabs'
 import { supabase } from '@/lib/supabase'
 import { useQuery } from '@/lib/use-query'
+import AllocationQueue from './allocation-queue'
 import LpjQueue from './lpj-queue'
 import RequestQueue from './request-queue'
 import VerifyList from './verify-list'
 
-const TABS = { verify: 'Verifikasi', menunggu_bendahara: 'Periksa', disetujui: 'Cairkan', lpj: 'LPJ' }
-const count = (table, status, userId) => {
-  const query = supabase.from(table).select('id', { count: 'exact', head: true }).eq('status', status)
-  return userId ? query.neq('id_pemohon', userId) : query
+/** key: [label, component, table, status, column of the maker whose own rows are left out] */
+const TABS = {
+  bendahara: {
+    verify: ['Verifikasi', VerifyList, 'penerimaan', 'menunggu_verifikasi'],
+    check: ['Periksa', RequestQueue, 'pengajuan', 'menunggu_bendahara', 'id_pemohon'],
+    pay: ['Cairkan', RequestQueue, 'pengajuan', 'disetujui'],
+    lpj: ['LPJ', LpjQueue, 'pengajuan', 'lpj_diajukan'],
+  },
+  ketua: {
+    request: ['Pengajuan', RequestQueue, 'pengajuan', 'menunggu_ketua', 'id_pemohon'],
+    allocation: ['Alokasi', AllocationQueue, 'alokasi_dana', 'menunggu_ketua', 'dibuat_oleh'],
+  },
 }
 
 /** One queue per role (8.4). */
 export default function Queue() {
   const { role, scope } = useSession()
-  if (role === 'bendahara') return <TreasurerQueue />
-  return <RequestQueue key={scope.id} status={role === 'ketua' ? 'menunggu_ketua' : 'menunggu_kepala'} />
+  return TABS[role] ? <TabbedQueue key={role} tabs={TABS[role]} /> : <RequestQueue key={scope.id} status="menunggu_kepala" />
 }
 
-function TreasurerQueue() {
+function TabbedQueue({ tabs }) {
   const { user } = useSession()
-  const [tab, setTab] = useState('verify')
+  const [tab, setTab] = useState(Object.keys(tabs)[0])
   const counts = useQuery(async () => {
-    const all = await Promise.all([count('penerimaan', 'menunggu_verifikasi'), count('pengajuan', 'menunggu_bendahara', user.id), count('pengajuan', 'disetujui'), count('pengajuan', 'lpj_diajukan')])
+    const all = await Promise.all(
+      Object.values(tabs).map(([, , table, status, maker]) => {
+        const query = supabase.from(table).select('id', { count: 'exact', head: true }).eq('status', status)
+        return maker ? query.neq(maker, user.id) : query
+      }),
+    )
     return { data: all.map((c) => c.count) }
   })
+  const [, List, , status] = tabs[tab]
   return (
     <div className="grid gap-4">
-      <Tabs label="Antrean" items={Object.entries(TABS).map(([key, text], i) => [key, text, counts.data?.[i]])} value={tab} onChange={setTab} />
-      {tab === 'verify' && <VerifyList onChange={counts.reload} />}
-      {tab === 'lpj' && <LpjQueue onChange={counts.reload} />}
-      {['menunggu_bendahara', 'disetujui'].includes(tab) && <RequestQueue key={tab} status={tab} onChange={counts.reload} />}
+      <Tabs label="Antrean" items={Object.entries(tabs).map(([key, [label]], i) => [key, label, counts.data?.[i]])} value={tab} onChange={setTab} />
+      <List key={tab} status={status} onChange={counts.reload} />
     </div>
   )
 }

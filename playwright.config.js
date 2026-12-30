@@ -12,5 +12,5 @@ export default defineConfig({
     channel: 'msedge', // use the installed Edge, no browser download
     viewport: { width: 360, height: 740 },
   },
-  webServer: { command: 'serve out -L -l 3100', url: 'http://localhost:3100', reuseExistingServer: true },
+  webServer: { command: 'serve out -L -l 3100', url: 'http://localhost:3100', reuseExistingServer: false }, // a long-running `serve` runs out of file handles
 })

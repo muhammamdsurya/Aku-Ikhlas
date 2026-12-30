@@ -2,7 +2,7 @@ import EmptyState from '@/components/empty-state'
 import { ROUTES } from '@/lib/menu'
 
 // ponytail: one file for every page not built yet. Add a route here once it has its own page.js.
-const BUILT = ['/penerimaan', '/penerimaan/baru', '/penerimaan/detail', '/pengajuan', '/pengajuan/baru', '/pengajuan/detail', '/pengajuan/lpj', '/antrean', '/lainnya', '/profil', '/pengguna', '/divisi', '/master', '/program', '/program/detail']
+const BUILT = ['/penerimaan', '/penerimaan/baru', '/penerimaan/detail', '/pengajuan', '/pengajuan/baru', '/pengajuan/detail', '/pengajuan/lpj', '/antrean', '/rekening', '/rekening/detail', '/rekening/rekonsiliasi', '/lainnya', '/profil', '/pengguna', '/divisi', '/master', '/program', '/program/detail']
 
 export const dynamicParams = false
 

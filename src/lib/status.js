@@ -1,4 +1,4 @@
-import { Banknote, CircleQuestionMark, HandCoins, Package, ReceiptText, RotateCcw, WalletMinimal } from 'lucide-react'
+import { Banknote, CircleQuestionMark, Coins, HandCoins, Landmark, Package, ReceiptText, RotateCcw, WalletMinimal } from 'lucide-react'
 
 /** value: [badge tone, text] (UI-6) */
 export const RECEIPT_STATUS = {
@@ -50,3 +50,10 @@ export const REQUEST_KIND = {
 }
 export const STAGE = { kepala: 'Kepala', bendahara: 'Bendahara', ketua: 'Ketua' }
 export const DECISION = { setuju: 'Setuju', kembalikan: 'Dikembalikan', tolak: 'Ditolak' }
+
+export const ALLOCATION_STATUS = { menunggu_ketua: ['wait', 'Menunggu Ketua'], disetujui: ['good', 'Disetujui'], ditolak: ['bad', 'Ditolak'] }
+export const ACCOUNT_KIND = { bank: ['Bank', Landmark], kas_tunai: ['Kas tunai', Banknote], kas_kecil: ['Kas kecil', Coins] }
+export const LEDGER_SOURCE = {
+  penerimaan: 'Uang masuk', pengajuan: 'Pencairan', lpj: 'LPJ', pemindahan_kas: 'Pindah kas', alokasi_dana: 'Alokasi dana', hitung_kas: 'Hitung kas',
+}
+export const BANK_LINE_STATUS = { belum: ['wait', 'Belum cocok'], cocok: ['good', 'Cocok'], diabaikan: ['muted', 'Diabaikan'] }

@@ -45,3 +45,12 @@ Answers and readings that PRD.md does not state.
 | Bendahara accepts the LPJ of their own advance | Allowed, 6.4 only names the role. Open point for the board |
 | Page prefetch of Next.js | Off (`src/components/link.js`). One failed prefetch could leave the opened page empty |
 | Prefetch file names of a Windows build | Fixed after the build by `scripts/fix-export.js`. Does nothing on Vercel |
+| Extra functions for FR-5.4: `impor_mutasi_bank`, `cocokkan_manual`, `simpan_rekonsiliasi` | 6.4 has no function to load bank rows, match by hand or enter the bank balance |
+| Extra view `buku_kas` | Running balance (FR-5.1), with `security_invoker` |
+| Extra column `rekonsiliasi.alasan_buka` | Reason of `buka_rekonsiliasi`, kept by the audit trail |
+| Reconciliation | Bank accounts and ended months only. A closed month also closes the months before it, so the newest one is opened first |
+| Importing a statement twice | Equal rows are skipped, only extra copies are added. Rows of closed months are skipped too |
+| Manual match | Needs the same amount, one bank row to one ledger row |
+| Allocation inside one account (program to program) | Fund rows only, because no money moves in the bank |
+| Proposer of an allocation who is also ketua | Cannot decide it, same idea as AK-6 |
+| Cash count | Always today, because it is compared with the balance of that moment. The difference cannot go to a fund that needs a program |
