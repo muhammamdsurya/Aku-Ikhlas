@@ -16,6 +16,7 @@ export const authMessage = (error) =>
 const DATABASE = {
   23505: 'Nama atau kode ini sudah ada.',
   23503: 'Sudah dipakai, jadi tidak bisa dihapus. Nonaktifkan saja.',
+  23514: 'Ada isian yang belum benar. Periksa lagi.',
   PGRST116: 'Data tidak ditemukan. Muat ulang halaman.',
 }
 /** Database functions raise messages in Indonesian (6.4). Everything else is mapped here. */

@@ -23,6 +23,8 @@ test('FR-1.6 8.3 division choices and role priority', () => {
   ])
   assert.deepEqual(scopes({ peran: 'admin' }, { peran: 'staf', divisi: dkm }), [['DKM', 'staf,admin']])
   assert.deepEqual(scopes({ peran: 'admin' }), [['Admin sistem', 'admin']])
+  const program = { id: 'k', nama: 'Kurban', id_divisi: 'dkm', id_unit: null }
+  assert.deepEqual(scopes({ peran: 'panitia', program }, { peran: 'panitia', program: null }), [['Kurban', 'panitia']])
   assert.deepEqual(scopes(), [])
 })
 

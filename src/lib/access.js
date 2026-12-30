@@ -16,36 +16,44 @@ const sortRoles = (roles) => [...new Set(roles)].sort((a, b) => PRIORITY.indexOf
 
 export const isCurrent = (a, date) => a.mulai <= date && (!a.berakhir || a.berakhir >= date)
 
+/** 'Pendidikan, TK' */
+export const ownerLabel = (divisi, unit) => [divisi?.nama, unit?.nama].filter(Boolean).join(', ')
+
 /** 'Staf · Pendidikan, TK' */
-export function assignmentLabel({ peran, divisi, unit }) {
-  const scope = [divisi?.nama, unit?.nama].filter(Boolean).join(', ')
+export function assignmentLabel({ peran, divisi, unit, program }) {
+  const scope = ownerLabel(divisi, unit) || program?.nama
   return [ROLE_LABEL[peran], scope].filter(Boolean).join(' · ')
 }
 
 /**
  * Turns current assignments into the choices of the division switcher (FR-1.6).
  * Roles without a division count in every choice. The first role decides the menu (8.3).
+ * unitIds is null when the whole division is open.
  */
 export function resolveScopes(assignments, secretariat) {
   const everywhere = []
   const scopes = new Map()
-  for (const { peran, divisi, unit } of assignments) {
-    const own = peran === 'sekretaris' ? secretariat : divisi
-    if (!own && peran !== 'panitia') {
+  for (const { peran, divisi, unit, program } of assignments) {
+    if (peran === 'panitia' && !program) continue // closed
+    const own = { panitia: program, sekretaris: secretariat }[peran] ?? divisi
+    if (!own) {
       everywhere.push(peran)
       continue
     }
-    const { id, nama } = own ?? { id: 'panitia', nama: 'Panitia program' } // T-04 shows the program name
-    const scope = scopes.get(id) ?? { id, name: nama, roles: [], units: new Set() }
+    const scope = scopes.get(own.id) ?? { own, program, roles: [], units: [] }
     scope.roles.push(peran)
-    scope.units.add(unit?.nama ?? '')
-    scopes.set(id, scope)
+    scope.units.push(unit)
+    scopes.set(own.id, scope)
   }
 
-  const list = [...scopes.values()].map(({ id, name, roles, units }) => {
-    const [unit] = units
-    return { id, label: units.size === 1 && unit ? `${name}, ${unit}` : name, roles: sortRoles([...everywhere, ...roles]) }
-  })
+  const list = [...scopes.values()].map(({ own, program, roles, units }) => ({
+    id: own.id,
+    label: units.length === 1 ? ownerLabel(own, units[0]) : own.nama,
+    roles: sortRoles([...everywhere, ...roles]),
+    divisionId: program ? program.id_divisi : own.id,
+    unitIds: program?.id_unit ? [program.id_unit] : units.every(Boolean) ? units.map((u) => u.id) : null,
+    programId: program?.id,
+  }))
   if (everywhere.some((r) => SEES_ALL.includes(r))) {
     list.unshift({ id: 'all', label: 'Semua divisi', roles: sortRoles(everywhere) })
   } else if (everywhere.length && !list.length) {
@@ -53,3 +61,11 @@ export function resolveScopes(assignments, secretariat) {
   }
   return list
 }
+
+/** Limits a query to the active division (FR-1.6). What the user may see is up to RLS. */
+export const inScope = (query, { divisionId, programId }) =>
+  programId ? query.eq('id_program', programId) : divisionId ? query.eq('id_divisi', divisionId) : query
+
+/** Leads the division: kepala, or sekretaris for UMU. */
+export const leads = (scopes, divisionId) =>
+  scopes.some((s) => s.divisionId === divisionId && s.roles.some((r) => r === 'kepala' || r === 'sekretaris'))

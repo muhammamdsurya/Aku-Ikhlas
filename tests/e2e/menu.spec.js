@@ -5,17 +5,17 @@ import { openAs } from './auth.js'
 
 const nav = (page) => page.getByRole('navigation', { name: 'Menu utama' })
 
-// One browser session per half keeps the run short. Soft checks still report every failing route.
+// One browser session per part keeps the run short. Soft checks still report every failing route.
 const routes = Object.entries(ROUTES)
-for (const half of [0, 1]) {
-  test(`UT-31 UT-30 UI-2 bottom menu on every route at 360 px, part ${half + 1}`, async ({ page }) => {
+for (const part of [0, 1, 2]) {
+  test(`UT-31 UT-30 UI-2 bottom menu on every route at 360 px, part ${part + 1}`, async ({ page }) => {
     const id = await loadUnits()
     const user = await createUser('menu-semua', [
       { peran: 'admin' }, { peran: 'ketua' }, { peran: 'bendahara' }, { peran: 'staf', id_divisi: id.SAR },
     ])
     await openAs(page, user)
     await expect(nav(page)).toBeVisible()
-    for (const [path, { title }] of routes.filter((_, i) => i % 2 === half)) {
+    for (const [path, { title }] of routes.filter((_, i) => i % 3 === part)) {
       await page.goto(path)
       await expect.soft(page, path).toHaveTitle(new RegExp(title))
       await expect(nav(page)).toBeVisible()
@@ -24,7 +24,9 @@ for (const half of [0, 1]) {
       expect.soft(box.y + box.height, path).toBe(740)
       await expect.soft(page.getByRole('button', { name: /^(menu|buka menu|navigasi)/i }), path).toHaveCount(0)
       await expect.soft(page.getByTestId('active-scope'), path).toBeVisible()
-      await expect.soft(page.getByText('Data tidak ditemukan'), path).toHaveCount(0)
+      // Pages that need ?id= say so without it (AK-2)
+      const needsId = /detail|lpj|rekonsiliasi/.test(path)
+      if (!needsId) await expect.soft(page.getByText('Data tidak ditemukan'), path).toHaveCount(0)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect.soft(overflow, path).toBe(0)
     }

@@ -3,9 +3,19 @@ import { useState } from 'react'
 import { Building2, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/form'
 import QueryState from '@/components/query-state'
+import RecordModal from '@/components/record-modal'
 import { supabase } from '@/lib/supabase'
 import { useQuery } from '@/lib/use-query'
-import DivisionModal from './division-modal'
+
+const ACTIVE = { name: 'aktif', label: 'Aktif', type: 'check' }
+const FIELDS = {
+  divisi: [{ name: 'kode', label: 'Kode', maxLength: 5, upper: true, required: true }, { name: 'nama', label: 'Nama', required: true }, ACTIVE],
+  unit: [
+    { name: 'nama', label: 'Nama', required: true },
+    { name: 'pembukuan_terpisah', label: 'Rekening dan laporan sendiri', type: 'check', initial: false, fixed: true },
+    ACTIVE,
+  ],
+}
 
 export default function DivisionList() {
   const divisions = useQuery(() =>
@@ -69,8 +79,12 @@ export default function DivisionList() {
         )}
       </QueryState>
       {edit && (
-        <DivisionModal
-          {...edit}
+        <RecordModal
+          title={`${edit.row.id ? 'Ubah' : 'Tambah'} ${edit.table}`}
+          table={edit.table}
+          row={edit.row}
+          fields={FIELDS[edit.table]}
+          extra={edit.table === 'unit' ? { id_divisi: edit.divisionId } : undefined}
           onClose={() => setEdit(null)}
           onSaved={() => {
             divisions.reload()

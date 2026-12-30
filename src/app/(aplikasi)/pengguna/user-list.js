@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Search, UserPlus, Users } from 'lucide-react'
 import Badge from '@/components/badge'
 import EmptyState from '@/components/empty-state'
-import { Button, inputClass } from '@/components/form'
+import { Button } from '@/components/form'
 import QueryState from '@/components/query-state'
+import SearchInput from '@/components/search-input'
 import { assignmentLabel, isCurrent } from '@/lib/access'
 import { initials, today } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
@@ -31,10 +32,7 @@ export default function UserList() {
   return (
     <div className="grid gap-4">
       <div className="flex gap-3">
-        <div className="relative min-w-0 flex-1 lg:max-w-sm">
-          <Search className="pointer-events-none absolute top-3.5 left-3.5 size-5 text-gray-600" aria-hidden="true" />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Cari pengguna" placeholder="Cari" className={`${inputClass} pl-11`} />
-        </div>
+        <SearchInput label="Cari pengguna" value={search} onChange={setSearch} />
         <Button variant="accent" onClick={() => setOpen({ isNew: true })} className="lg:ml-auto">
           <UserPlus className="size-5" aria-hidden="true" />
           Tambah

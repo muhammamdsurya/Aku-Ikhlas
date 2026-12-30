@@ -6,7 +6,7 @@ import { today } from '@/lib/format'
 import { dbMessage } from '@/lib/messages'
 import { supabase } from '@/lib/supabase'
 
-// Panitia is assigned from its program (FR-2.4, T-04).
+// Panitia is assigned from its program (FR-2.4).
 const CHOICES = Object.keys(ROLE_LABEL).filter((r) => r !== 'panitia')
 
 export default function AssignmentModal({ user, assignment, divisions, onClose, onSaved }) {

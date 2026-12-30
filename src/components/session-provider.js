@@ -41,7 +41,7 @@ async function load() {
   const [user, secretariat] = await Promise.all([
     supabase
       .from('pengguna')
-      .select('id, nama, email, penugasan(peran, mulai, berakhir, divisi(id, nama), unit(id, nama))')
+      .select('id, nama, email, penugasan(peran, mulai, berakhir, divisi(id, nama), unit(id, nama), program(id, nama, id_divisi, id_unit))')
       .eq('id', data.session.user.id)
       .single(),
     supabase.from('divisi').select('id, nama').eq('kode', 'UMU').maybeSingle(),

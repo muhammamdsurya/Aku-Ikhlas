@@ -17,11 +17,14 @@ Answers and readings that PRD.md does not state.
 | Gap | Reading |
 | --- | --- |
 | Menu "Transaksi" (8.3) has no route in 8.4 | Opens `/penerimaan` |
-| T-02 needs `program_panitia()` before `program` exists (T-04) | Works on `penugasan` now, T-04 adds the closed program rule |
 | OTP functions write to `email_terkirim` and `jejak_audit` (5.5, T-05) | Both tables are created in T-03, audit triggers stay in T-05 |
 | 4.3 has no secret for the Send Email hook | `SEND_EMAIL_HOOK_SECRET` added to Edge Function secrets |
 | After a password reset, roles that need OTP | Still pass OTP on a new device |
 | `cabut_perangkat` (6.4) only affects roles that use OTP | For a lost staff phone, deactivate the account |
 | Changing `pembukuan_terpisah` on an existing unit | Closed, it would move money to another owner. Set when the unit is created |
-| Assigning `panitia` | Done from the program page (FR-2.4) in T-04 |
+| Assigning `panitia` | Done from the program page (FR-2.4) |
+| Who reads the committee of a program (3.5 says admin and self only) | Also bendahara and the kepala of that division, they manage it (FR-2.4) |
+| Who reads `penerima_pembayaran` | Input roles plus ketua and pengawas, because AK-7 lets others see the last four digits |
+| Editing used master data | Name and status only. Owner, kind and direction are fixed after creation, the row can be deleted while unused |
+| Accounts of `rekening` are edited in `/master` | `/rekening` is for balances and mutations |
 | 8.3 shows account balances to staff, but 3.4 hides division accounts from staff of a unit without its own books | Section 3 wins, the balance is hidden |

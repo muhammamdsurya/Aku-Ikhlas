@@ -80,7 +80,7 @@ export default function UserModal({ user, created, onClose, onSaved, onCreated, 
               <li key={a.id}>
                 <button
                   type="button"
-                  disabled={self}
+                  disabled={self || a.peran === 'panitia'}
                   onClick={() => onAssignment(a)}
                   className="flex min-h-14 w-full items-center gap-3 rounded-tombol border border-gray-200 px-3.5 py-2 text-left enabled:hover:border-utama"
                 >
@@ -88,7 +88,7 @@ export default function UserModal({ user, created, onClose, onSaved, onCreated, 
                     <span className="block text-sm font-medium">{assignmentLabel(a)}</span>
                     <span className="block text-sm text-gray-600">{period(a)}</span>
                   </span>
-                  {!self && <ChevronRight className="size-5 shrink-0 text-gray-500" aria-hidden="true" />}
+                  {!self && a.peran !== 'panitia' && <ChevronRight className="size-5 shrink-0 text-gray-500" aria-hidden="true" />}
                 </button>
               </li>
             ))}

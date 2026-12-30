@@ -1,6 +1,7 @@
 'use client'
 import { cloneElement, useEffect, useId, useRef } from 'react'
 import { CircleAlert, LoaderCircle, X } from 'lucide-react'
+import { maskMoney, parseMoney } from '@/lib/format'
 
 export const inputClass =
   'h-12 w-full rounded-tombol border border-gray-400 bg-white px-3.5 text-base transition-colors focus:border-utama disabled:border-gray-200 disabled:bg-gray-100'
@@ -18,6 +19,31 @@ export function Field({ label, hint, children }) {
           {hint}
         </p>
       )}
+    </div>
+  )
+}
+
+/** Groups thousands while typing (UI-5). Read it with parseMoney. */
+export function MoneyInput({ defaultValue, onValue, className = '', ...props }) {
+  function format({ target }) {
+    const fromEnd = target.value.length - target.selectionStart
+    target.value = maskMoney(target.value)
+    const caret = Math.max(0, target.value.length - fromEnd)
+    target.setSelectionRange(caret, caret)
+    onValue?.(parseMoney(target.value))
+  }
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute top-3 left-3.5 text-gray-600">Rp</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        defaultValue={maskMoney(String(defaultValue ?? '').replace('.', ','))}
+        onInput={format}
+        className={`${className} pl-11 tabular-nums`}
+        {...props}
+      />
     </div>
   )
 }
