@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+.env*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+AGENTS.md
+next-env.d.ts

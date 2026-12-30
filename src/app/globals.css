@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+/* PRD 8.2 tokens */
+:root {
+  --utama: #0f766e;
+  --utama-gelap: #134e4a;
+  --utama-muda: #ccfbf1;
+  --aksen: #f97316; /* never behind white text */
+  --aksen-tombol: #c2410c;
+  --bahaya: #b91c1c;
+  --teks: #1f2937;
+  --latar: #f9fafb;
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23fff' stroke-opacity='.09'%3E%3Cpath d='M18 18h36v36H18z'/%3E%3Cpath d='M36 10.5 61.5 36 36 61.5 10.5 36z'/%3E%3Cpath d='M36 0v10.5M36 61.5V72M0 36h10.5M61.5 36H72'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-utama: var(--utama);
+  --color-utama-gelap: var(--utama-gelap);
+  --color-utama-muda: var(--utama-muda);
+  --color-aksen: var(--aksen);
+  --color-aksen-tombol: var(--aksen-tombol);
+  --color-bahaya: var(--bahaya);
+  --color-teks: var(--teks);
+  --color-latar: var(--latar);
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --radius-kartu: 12px;
+  --radius-tombol: 6px;
+  --shadow-kartu: 0 1px 2px rgb(19 78 74 / 0.06), 0 8px 24px -12px rgb(19 78 74 / 0.18);
+}
+
+@layer base {
+  body {
+    @apply bg-latar text-teks antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--aksen);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+
+.pattern {
+  background: var(--pattern), linear-gradient(135deg, var(--utama-gelap) 35%, var(--utama));
+}
+
+/* Native popover: focus, Esc and outside tap are built in. */
+.input-menu {
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.2s ease-out,
+    translate 0.2s ease-out,
+    overlay 0.2s allow-discrete,
+    display 0.2s allow-discrete;
+}
+.input-menu:popover-open {
+  opacity: 1;
+  translate: 0 0;
+}
+@starting-style {
+  .input-menu:popover-open {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.input-menu::backdrop {
+  background: rgb(19 78 74 / 0.45);
+}
+
+.enter {
+  animation: enter 0.3s ease-out both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.star {
+  transform-origin: center;
+  animation: star 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes star {
+  from {
+    rotate: -45deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
