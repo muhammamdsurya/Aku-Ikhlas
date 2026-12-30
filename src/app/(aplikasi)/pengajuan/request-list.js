@@ -1,5 +1,6 @@
 'use client'
 import Link from '@/components/link'
+import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import Badge from '@/components/badge'
@@ -26,7 +27,8 @@ const STATUSES = {
 
 export default function RequestList() {
   const { scope } = useSession()
-  const [tab, setTab] = useState('')
+  const wanted = useSearchParams().get('status')
+  const [tab, setTab] = useState(STATUSES[wanted] ? wanted : '')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const change = (set) => (value) => {

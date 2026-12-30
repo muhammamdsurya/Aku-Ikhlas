@@ -54,3 +54,8 @@ Answers and readings that PRD.md does not state.
 | Allocation inside one account (program to program) | Fund rows only, because no money moves in the bank |
 | Proposer of an allocation who is also ketua | Cannot decide it, same idea as AK-6 |
 | Cash count | Always today, because it is compared with the balance of that moment. The difference cannot go to a fund that needs a program |
+| Funds in the report (FR-6.3) | Opening + in - out + other = closing. "Lainnya" holds opening balances, allocations and cash count differences |
+| Account balance with a program filter | Hidden, accounts have no program |
+| Notice board (FR-6.5) | `titipan` is one separate line and not part of the closing balance. More than 10 categories are summed up in the last line |
+| Open advances (FR-6.4) | As of today, whatever period is chosen |
+| Extra function `status_sistem()` | Home of admin (8.3): active users, last backup, quotas. Admin only, no money |

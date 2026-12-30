@@ -51,6 +51,23 @@ export function pdfStamp(doc, text) {
   doc.restoreGraphicsState()
 }
 
+/** Printed by and page number on every page (FR-6.7). */
+export function pdfFooter(doc, text) {
+  const { width, height } = { width: doc.internal.pageSize.getWidth(), height: doc.internal.pageSize.getHeight() }
+  const pages = doc.getNumberOfPages()
+  doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...GRAY)
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page)
+    doc.text(text, 10, height - 8)
+    doc.text(`${page} / ${pages}`, width - 10, height - 8, { align: 'right' })
+  }
+}
+
+export function pdfHeading(doc, text, y) {
+  doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...TEAL).text(text, 10, y + 2)
+  return y + 3
+}
+
 export const pdfFile = (doc, name) => new File([doc.output('blob')], name, { type: 'application/pdf' })
 
 /** Table in the house style. `right` lists the columns with amounts. Returns the height below it. */
@@ -59,7 +76,8 @@ export async function pdfTable(doc, y, { head, body, foot, right = [] }) {
   const align = (cells) => cells.map((content, i) => ({ content: content ?? '', styles: right.includes(i) ? { halign: 'right' } : {} }))
   autoTable(doc, {
     startY: y + 2,
-    margin: { left: 10, right: 10 },
+    margin: { left: 10, right: 10, bottom: 16 },
+    rowPageBreak: 'avoid',
     head: [align(head)],
     body: body.map(align),
     foot: foot && [align(foot)],

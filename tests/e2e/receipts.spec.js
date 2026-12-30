@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { call, createAccount, createUser, loadMaster, loadUnits, setup } from '../db/helpers.js'
+import { today } from '../../src/lib/format.js'
 import { openAs } from './auth.js'
 
 let id, master, treasurer
@@ -82,7 +83,7 @@ test('6.4 return, edit, assign the fund, cancel', async ({ page, browser }) => {
   const staff = await createUser('layar-staf', [{ peran: 'staf', id_divisi: id.SOS }])
   const account = await createAccount(id.SOS)
   const { id: row } = await call(staff, 'simpan_penerimaan', {
-    data: { id_klien: crypto.randomUUID(), jenis: 'belum_teridentifikasi', tanggal: '2026-06-01', cara_bayar: 'tunai', nilai: 75000, id_divisi: id.SOS, id_rekening: account.id },
+    data: { id_klien: crypto.randomUUID(), jenis: 'belum_teridentifikasi', tanggal: today(), cara_bayar: 'tunai', nilai: 75000, id_divisi: id.SOS, id_rekening: account.id },
   })
   await call(staff, 'ajukan_penerimaan', { id: row })
   const desk = await other(browser, treasurer, `/penerimaan/detail?id=${row}`)

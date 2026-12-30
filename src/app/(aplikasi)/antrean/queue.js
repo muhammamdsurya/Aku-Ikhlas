@@ -1,51 +1,35 @@
 'use client'
+import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useSession } from '@/components/session-provider'
 import Tabs from '@/components/tabs'
-import { supabase } from '@/lib/supabase'
+import { QUEUES, countQueues } from '@/lib/queues'
 import { useQuery } from '@/lib/use-query'
 import AllocationQueue from './allocation-queue'
 import LpjQueue from './lpj-queue'
 import RequestQueue from './request-queue'
 import VerifyList from './verify-list'
 
-/** key: [label, component, table, status, column of the maker whose own rows are left out] */
-const TABS = {
-  bendahara: {
-    verify: ['Verifikasi', VerifyList, 'penerimaan', 'menunggu_verifikasi'],
-    check: ['Periksa', RequestQueue, 'pengajuan', 'menunggu_bendahara', 'id_pemohon'],
-    pay: ['Cairkan', RequestQueue, 'pengajuan', 'disetujui'],
-    lpj: ['LPJ', LpjQueue, 'pengajuan', 'lpj_diajukan'],
-  },
-  ketua: {
-    request: ['Pengajuan', RequestQueue, 'pengajuan', 'menunggu_ketua', 'id_pemohon'],
-    allocation: ['Alokasi', AllocationQueue, 'alokasi_dana', 'menunggu_ketua', 'dibuat_oleh'],
-  },
-}
+const LISTS = { verify: VerifyList, lpj: LpjQueue, allocation: AllocationQueue }
 
-/** One queue per role (8.4). */
+/** One queue per role (8.4). ?tab= opens one of them. */
 export default function Queue() {
   const { role, scope } = useSession()
-  return TABS[role] ? <TabbedQueue key={role} tabs={TABS[role]} /> : <RequestQueue key={scope.id} status="menunggu_kepala" />
+  const tabs = QUEUES[role]
+  if (!tabs || role === 'kepala' || role === 'sekretaris') return <RequestQueue key={scope.id} status="menunggu_kepala" />
+  return <TabbedQueue key={role} tabs={tabs} />
 }
 
 function TabbedQueue({ tabs }) {
-  const { user } = useSession()
-  const [tab, setTab] = useState(Object.keys(tabs)[0])
-  const counts = useQuery(async () => {
-    const all = await Promise.all(
-      Object.values(tabs).map(([, , table, status, maker]) => {
-        const query = supabase.from(table).select('id', { count: 'exact', head: true }).eq('status', status)
-        return maker ? query.neq(maker, user.id) : query
-      }),
-    )
-    return { data: all.map((c) => c.count) }
-  })
-  const [, List, , status] = tabs[tab]
+  const session = useSession()
+  const wanted = useSearchParams().get('tab')
+  const [tab, setTab] = useState(tabs[wanted] ? wanted : Object.keys(tabs)[0])
+  const counts = useQuery(() => countQueues(session))
+  const List = LISTS[tab] ?? RequestQueue
   return (
     <div className="grid gap-4">
       <Tabs label="Antrean" items={Object.entries(tabs).map(([key, [label]], i) => [key, label, counts.data?.[i]])} value={tab} onChange={setTab} />
-      <List key={tab} status={status} onChange={counts.reload} />
+      <List key={tab} status={tabs[tab][2]} onChange={counts.reload} />
     </div>
   )
 }
