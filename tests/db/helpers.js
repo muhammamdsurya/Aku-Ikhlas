@@ -1,0 +1,51 @@
+import { execFileSync } from 'node:child_process'
+import { createClient } from '@supabase/supabase-js'
+
+// URL and keys come from the local CLI, so tests can never reach production.
+const status = JSON.parse(
+  execFileSync(process.execPath, ['node_modules/supabase/dist/supabase.js', 'status', '-o', 'json'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }),
+)
+const connect = (key) => createClient(status.API_URL, key, { auth: { persistSession: false } })
+
+/** Secret key: prepares data only, never tests RLS (PRD 10). */
+export const setup = connect(status.SECRET_KEY ?? status.SERVICE_ROLE_KEY)
+
+/** Catalog queries the API cannot reach. */
+export const sql = (query) =>
+  execFileSync(
+    'docker',
+    ['exec', '-i', 'supabase_db_AkuIkhlas', 'psql', '-U', 'postgres', '-At', '-v', 'ON_ERROR_STOP=1', '-c', query],
+    { encoding: 'utf8' },
+  ).trim()
+
+const unwrap = ({ data, error }) => {
+  if (error) throw new Error(error.message)
+  return data
+}
+
+/** Creates a fictional user with the given assignments and signs in with a real token. */
+export async function createUser(name, assignments = [], { otp = true } = {}) {
+  const email = `${name}.${crypto.randomUUID().slice(0, 8)}@uji.test`
+  const password = crypto.randomUUID()
+  const { user } = unwrap(await setup.auth.admin.createUser({ email, password, email_confirm: true }))
+  unwrap(await setup.from('pengguna').insert({ id: user.id, nama: name, email }))
+  for (const a of assignments) {
+    unwrap(await setup.from('penugasan').insert({ mulai: '2026-01-01', ...a, id_pengguna: user.id }))
+  }
+  const db = connect(status.PUBLISHABLE_KEY ?? status.ANON_KEY)
+  const { session } = unwrap(await db.auth.signInWithPassword({ email, password }))
+  if (otp) {
+    const { session_id } = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url'))
+    unwrap(await setup.from('sesi_lolos_otp').insert({ id_sesi: session_id, id_pengguna: user.id }))
+  }
+  return { id: user.id, db }
+}
+
+/** { PDK: 'uuid', 'PDK/TK': 'uuid', ... } */
+export async function loadUnits() {
+  const rows = unwrap(await setup.from('divisi').select('id, kode, unit(id, nama)'))
+  return Object.fromEntries(rows.flatMap((d) => [[d.kode, d.id], ...d.unit.map((u) => [`${d.kode}/${u.nama}`, u.id])]))
+}
