@@ -34,3 +34,9 @@ Answers and readings that PRD.md does not state.
 | `alasan_batal` | Also holds the return reason while the row is a draft |
 | Category of `titipan` money | The form offers liability categories only, so it never counts as income (FR-6.2) |
 | UG-9 for months before a closed month | Refused too, they would change the closed balance |
+| Bendahara as requester (6.4) | Still passes kepala first. The skipped bendahara stage keeps its fund check (UG-3) |
+| `perlu_ketua` when kepala was skipped but the requester no longer leads the division | Ketua stays required, so at least two people always decide |
+| Extra function `batalkan_pengajuan(id, alasan)` | For `draf` and `dikembalikan` by the requester (6.4), and `disetujui` by bendahara |
+| Extra function `dana_tersedia(...)` | FR-4.2 needs the figure before sending. It checks the scope of the caller |
+| Extra view `saldo_rekening_kini` | Account balances for the payout form and `/rekening`, with `security_invoker` (AR-2) |
+| Number of a cancelled payout | Cleared on the request, kept in the ledger text and audit trail, never used again (UG-6) |

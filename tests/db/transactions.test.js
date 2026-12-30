@@ -203,7 +203,7 @@ test('AK-4 every policy and every callable function checks the session', () => {
     sql(`select string_agg(proname, ', ' order by proname) from pg_proc where pronamespace = 'public'::regnamespace
       and has_function_privilege('authenticated', oid, 'execute') and prosrc !~ 'wajib_peran|sesi_sah'`),
     // Helpers used inside policies. They only return facts about the caller.
-    'divisi_dipimpin, divisi_penuh, hari_ini, lihat_semua, program_panitia, punya_peran, sesi_sah, unit_terbatas',
+    'divisi_dipimpin, divisi_penuh, hari_ini, lihat_semua, program_panitia, punya_peran, sesi_sah, tenggat_lpj, unit_terbatas',
   )
   assert.equal(
     sql(`select coalesce(string_agg(proname, ', '), '') from pg_proc where pronamespace = 'public'::regnamespace

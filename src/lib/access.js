@@ -69,3 +69,10 @@ export const inScope = (query, { divisionId, programId }) =>
 /** Leads the division: kepala, or sekretaris for UMU. */
 export const leads = (scopes, divisionId) =>
   scopes.some((s) => s.divisionId === divisionId && s.roles.some((r) => r === 'kepala' || r === 'sekretaris'))
+
+/** Whether to show the approval buttons. The function checks it again (AK-6, AK-10). */
+export function canDecide({ status, id_pemohon, id_divisi }, { user, roles, scopes }) {
+  if (id_pemohon === user.id) return false
+  if (status === 'menunggu_kepala') return leads(scopes, id_divisi)
+  return roles.includes({ menunggu_bendahara: 'bendahara', menunggu_ketua: 'ketua' }[status])
+}

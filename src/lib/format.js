@@ -1,7 +1,9 @@
-const date = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const dateIn = (timeZone) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone })
+const date = dateIn('UTC')
+const day = dateIn('Asia/Jakarta')
 
-/** '2026-12-30' to '30 Des 2026' (UI-9) */
-export const formatDate = (iso) => date.format(new Date(iso))
+/** '2026-12-30', or a timestamp in WIB, to '30 Des 2026' (UI-9) */
+export const formatDate = (iso) => (iso.length > 10 ? day : date).format(new Date(iso))
 
 const money = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 /** 1250000 to 'Rp1.250.000' (UI-9) */
@@ -20,3 +22,7 @@ export const parseMoney = (text) => (/\d/.test(text ?? '') ? Number(text.replace
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' })
 
 export const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+
+const dateTime = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
+/** Timestamp to '30 Des 2026, 14.05' in WIB */
+export const formatDateTime = (iso) => dateTime.format(new Date(iso)).replace(' pukul', ',')

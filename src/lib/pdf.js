@@ -52,3 +52,22 @@ export function pdfStamp(doc, text) {
 }
 
 export const pdfFile = (doc, name) => new File([doc.output('blob')], name, { type: 'application/pdf' })
+
+/** Table in the house style. `right` lists the columns with amounts. Returns the height below it. */
+export async function pdfTable(doc, y, { head, body, foot, right = [] }) {
+  const { default: autoTable } = await import('jspdf-autotable')
+  const align = (cells) => cells.map((content, i) => ({ content: content ?? '', styles: right.includes(i) ? { halign: 'right' } : {} }))
+  autoTable(doc, {
+    startY: y + 2,
+    margin: { left: 10, right: 10 },
+    head: [align(head)],
+    body: body.map(align),
+    foot: foot && [align(foot)],
+    showFoot: 'lastPage',
+    styles: { font: 'helvetica', fontSize: 9.5, cellPadding: 2.2, textColor: [31, 41, 55] },
+    headStyles: { fillColor: TEAL, textColor: 255 },
+    footStyles: { fillColor: [204, 251, 241], textColor: TEAL },
+    alternateRowStyles: { fillColor: [249, 250, 251] },
+  })
+  return doc.lastAutoTable.finalY + 6
+}

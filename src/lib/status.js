@@ -1,4 +1,4 @@
-import { Banknote, CircleQuestionMark, HandCoins, Package, WalletMinimal } from 'lucide-react'
+import { Banknote, CircleQuestionMark, HandCoins, Package, ReceiptText, RotateCcw, WalletMinimal } from 'lucide-react'
 
 /** value: [badge tone, text] (UI-6) */
 export const RECEIPT_STATUS = {
@@ -24,3 +24,29 @@ export const receiptTitle = (r) => r.kategori?.nama ?? RECEIPT_KIND[r.jenis][0]
 /** FR-3.3 */
 export const donorName = (r) => r.nama_donatur ?? 'Hamba Allah'
 export const hasDonor = (r) => ['uang', 'barang'].includes(r.jenis)
+
+/** 6.4 */
+export const REQUEST_STATUS = {
+  draf: ['muted', 'Draf'],
+  menunggu_kepala: ['wait', 'Menunggu Kepala'],
+  menunggu_bendahara: ['wait', 'Menunggu Bendahara'],
+  menunggu_ketua: ['wait', 'Menunggu Ketua'],
+  disetujui: ['good', 'Siap dicairkan'],
+  dicairkan: ['wait', 'Menunggu LPJ'],
+  lpj_diajukan: ['wait', 'LPJ diperiksa'],
+  selesai: ['good', 'Selesai'],
+  dikembalikan: ['bad', 'Dikembalikan'],
+  ditolak: ['bad', 'Ditolak'],
+  dibatalkan: ['bad', 'Dibatalkan'],
+}
+/** FR-4.8. `date` is today. */
+export const requestStatus = ({ status, tenggat_lpj }, date) =>
+  status === 'dicairkan' && tenggat_lpj < date ? ['bad', 'LPJ terlambat'] : REQUEST_STATUS[status]
+
+export const REQUEST_KIND = {
+  langsung: ['Bayar langsung', ReceiptText],
+  uang_muka: ['Uang muka', WalletMinimal],
+  penggantian: ['Ganti uang', RotateCcw],
+}
+export const STAGE = { kepala: 'Kepala', bendahara: 'Bendahara', ketua: 'Ketua' }
+export const DECISION = { setuju: 'Setuju', kembalikan: 'Dikembalikan', tolak: 'Ditolak' }

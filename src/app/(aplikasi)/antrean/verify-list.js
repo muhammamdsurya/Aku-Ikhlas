@@ -16,7 +16,7 @@ import { useAction } from '@/lib/use-action'
 import { useQuery } from '@/lib/use-query'
 
 /** FR-3.6: proof and decision on one screen, oldest first. */
-export default function VerifyList() {
+export default function VerifyList({ onChange }) {
   const receipts = useQuery(() =>
     supabase
       .from('penerimaan')
@@ -25,13 +25,17 @@ export default function VerifyList() {
       .order('dibuat_pada')
       .limit(25),
   )
+  const done = () => {
+    receipts.reload()
+    onChange()
+  }
   return (
     <QueryState query={receipts} icon={ClipboardCheck} empty="Tidak ada yang menunggu">
       {(rows) => (
         <ul className="enter grid items-start gap-4 lg:grid-cols-2">
           {rows.map((r) => (
             <li key={r.id}>
-              <VerifyCard receipt={r} onDone={receipts.reload} />
+              <VerifyCard receipt={r} onDone={done} />
             </li>
           ))}
         </ul>
