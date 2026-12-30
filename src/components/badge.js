@@ -1,6 +1,7 @@
 const TONES = {
   good: 'bg-utama-muda text-utama-gelap',
   bad: 'bg-red-50 text-bahaya',
+  wait: 'bg-orange-50 text-aksen-tombol',
   muted: 'bg-gray-100 text-gray-700',
 }
 

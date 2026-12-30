@@ -87,3 +87,26 @@ export const createAccount = (id_divisi, id_unit = null, jenis = 'kas_tunai') =>
 
 export const createProgram = (id_divisi, id_unit = null) =>
   insertRow('program', { nama: `Uji ${crypto.randomUUID().slice(0, 8)}`, id_divisi, id_unit, mulai: '2026-01-01', selesai: '2026-12-31' })
+
+/** Calls a database function as this user. Throws its message, so assert.rejects can check it. */
+export const call = async (user, name, args) => unwrap(await user.db.rpc(name, args))
+
+const JPG = new Blob([new Uint8Array([255, 216, 255, 217])], { type: 'image/jpeg' })
+export async function attach(user, sumber, id_sumber) {
+  const path = await call(user, 'daftarkan_lampiran', { sumber, id_sumber, tipe: 'image/jpeg', ukuran: JPG.size })
+  unwrap(await user.db.storage.from('bukti').upload(path, JPG))
+  return path
+}
+
+/** Records and verifies income. Returns the receipt id. */
+export async function receive(staff, treasurer, data) {
+  const { id } = await call(staff, 'simpan_penerimaan', {
+    data: { id_klien: crypto.randomUUID(), jenis: 'uang', tanggal: '2026-06-01', cara_bayar: 'tunai', ...data },
+  })
+  await call(staff, 'ajukan_penerimaan', { id })
+  await call(treasurer, 'verifikasi_penerimaan', { id })
+  return id
+}
+
+export const balance = async (table, filter) =>
+  unwrap(await setup.from(table).select('nilai').match(filter)).reduce((sum, r) => sum + r.nilai, 0)

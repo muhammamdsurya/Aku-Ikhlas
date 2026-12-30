@@ -34,7 +34,7 @@ export function MoneyInput({ defaultValue, onValue, className = '', ...props }) 
   }
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute top-3 left-3.5 text-gray-600">Rp</span>
+      <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-gray-600">Rp</span>
       <input
         type="text"
         inputMode="numeric"
@@ -70,7 +70,7 @@ export function Button({ variant = 'primary', busy = false, disabled, className 
       type="button"
       disabled={busy || disabled}
       aria-busy={busy}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-tombol px-5 font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-tombol px-5 font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-60 [&>svg]:shrink-0 ${VARIANTS[variant]} ${className}`}
       {...props}
     >
       {busy && <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />}

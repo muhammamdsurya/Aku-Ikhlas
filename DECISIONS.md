@@ -32,4 +32,5 @@ Answers and readings that PRD.md does not state.
 | Order of `rincian_pengajuan` and `rincian_lpj` | Extra column `urutan`, needed to split an overspent LPJ in input order (6.3) |
 | `mutasi_dana.id_unit` | Unit of the transaction. Only units with `pembukuan_terpisah` own money, the others count for the division (3.3, UG-2) |
 | `alasan_batal` | Also holds the return reason while the row is a draft |
+| Category of `titipan` money | The form offers liability categories only, so it never counts as income (FR-6.2) |
 | UG-9 for months before a closed month | Refused too, they would change the closed balance |

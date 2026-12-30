@@ -22,7 +22,7 @@ for (const part of [0, 1, 2]) {
       await expect.soft(page.getByRole('status', { name: 'Memuat' }), path).toHaveCount(0)
       const box = await nav(page).boundingBox()
       expect.soft(box.y + box.height, path).toBe(740)
-      await expect.soft(page.getByRole('button', { name: /^(menu|buka menu|navigasi)/i }), path).toHaveCount(0)
+      await expect.soft(page.getByRole('button', { name: /^(menu\b|buka menu|navigasi)/i }), path).toHaveCount(0)
       await expect.soft(page.getByTestId('active-scope'), path).toBeVisible()
       // Pages that need ?id= say so without it (AK-2)
       const needsId = /detail|lpj|rekonsiliasi/.test(path)
