@@ -440,13 +440,17 @@
     "deno_version": 2,
 
     "secrets": {
-      "SEND_EMAIL_HOOK_SECRET": "env(SEND_EMAIL_HOOK_SECRET)"
+      "SEND_EMAIL_HOOK_SECRET": "env(SEND_EMAIL_HOOK_SECRET)",
+      "VAPID_PRIVATE_KEY": "env(VAPID_PRIVATE_KEY)",
+      "APP_URL": "env(APP_URL)"
     }
   },
 
   "functions": {
     // Called by Supabase Auth, checked by webhook signature
-    "kirim-email-auth": { "verify_jwt": false }
+    "kirim-email-auth": { "verify_jwt": false },
+    "kirim-notifikasi": { "verify_jwt": false },
+    "tugas-harian": { "verify_jwt": false }
   },
 
   "analytics": {

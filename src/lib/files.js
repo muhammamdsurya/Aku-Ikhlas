@@ -43,7 +43,9 @@ export const uploadFiles = (source, id, files) =>
     }),
   )
 
+/** Every document leaves the app through here, so exports are on record (FR-7.2). */
 export async function shareFile(file) {
+  await logExport(file.name)
   if (navigator.canShare?.({ files: [file] })) {
     return navigator.share({ files: [file], title: file.name }).catch((e) => {
       if (e.name !== 'AbortError') downloadFile(file)
@@ -51,6 +53,8 @@ export async function shareFile(file) {
   }
   downloadFile(file)
 }
+
+export const logExport = (name) => rpc('catat_kejadian', { tindakan: 'ekspor', rincian: { berkas: name } })
 
 export function downloadFile(file) {
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name })

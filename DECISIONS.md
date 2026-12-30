@@ -59,3 +59,13 @@ Answers and readings that PRD.md does not state.
 | Notice board (FR-6.5) | `titipan` is one separate line and not part of the closing balance. More than 10 categories are summed up in the last line |
 | Open advances (FR-6.4) | As of today, whatever period is chosen |
 | Extra function `status_sistem()` | Home of admin (8.3): active users, last backup, quotas. Admin only, no money |
+| How cron proves itself to `kirim-notifikasi` and `tugas-harian` | A random secret `rahasia_cron`, made by the migration and kept in Supabase Vault. Nothing to configure except the project address `alamat_proyek` |
+| Extra functions for T-11: `simpan_langganan`, `hapus_langganan`, `ambil_notifikasi`, `tugas_harian`, `panggil_fungsi`, `kabari_harian`, `cek_rahasia_cron` | 6.4 names only `catat_kejadian` and `catat_gagal_masuk`. Only the first two can be called by users |
+| Push address of a phone | Only known push services (Google, Mozilla, Apple, Microsoft), because the server posts to it |
+| 80 mails "in a day" (FR-7.6) | Rolling 24 hours, OTP included. Waiting mails are dropped after a day |
+| Push that fails | Not repeated, the list in the app keeps it. Mail is tried again every minute |
+| LPJ reminder when the requester left the division | Goes to the head of the division (AK-3) |
+| Numbers in push texts (FR-7.7) | 7 digits or more in the free text are replaced by `***` |
+| `catat_gagal_masuk` | Extra limit of 100 records per minute for all emails, so nobody can fill the free database |
+| Export log (FR-7.2) | Every PDF and Excel with data, kwitansi and bukti kas included. File name only |
+| VAPID public key | Edge Functions derive it from `VAPID_PRIVATE_KEY`, so it is not set twice |

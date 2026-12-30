@@ -13,7 +13,7 @@ const connect = (key) => createClient(status.API_URL, key, { auth: { persistSess
 /** Secret key: prepares data only, never tests RLS (PRD 10). */
 export const setup = connect(status.SECRET_KEY ?? status.SERVICE_ROLE_KEY)
 
-export const publicEnv = `NEXT_PUBLIC_SUPABASE_URL=${status.API_URL}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${status.PUBLISHABLE_KEY}\n`
+export const publicEnv = { NEXT_PUBLIC_SUPABASE_URL: status.API_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY }
 
 /** Catalog queries the API cannot reach. */
 export const sql = (query) =>

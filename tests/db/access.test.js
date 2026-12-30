@@ -51,7 +51,7 @@ test('6.4 anon has no access to public functions and tables', () => {
   assert.equal(
     sql(`select coalesce(string_agg(proname, ', '), '') from pg_proc
       where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')`),
-    '',
+    'catat_gagal_masuk', // named in 6.4
   )
   assert.equal(
     sql(`select coalesce(string_agg(relname, ', '), '') from pg_class where relnamespace = 'public'::regnamespace

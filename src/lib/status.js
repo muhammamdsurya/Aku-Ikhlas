@@ -57,3 +57,43 @@ export const LEDGER_SOURCE = {
   penerimaan: 'Uang masuk', pengajuan: 'Pencairan', lpj: 'LPJ', pemindahan_kas: 'Pindah kas', alokasi_dana: 'Alokasi dana', hitung_kas: 'Hitung kas',
 }
 export const BANK_LINE_STATUS = { belum: ['wait', 'Belum cocok'], cocok: ['good', 'Cocok'], diabaikan: ['muted', 'Diabaikan'] }
+
+/** FR-7.3 */
+export const AUDIT_ACTION = {
+  tambah: ['good', 'Tambah'],
+  ubah: ['wait', 'Ubah'],
+  hapus: ['bad', 'Hapus'],
+  masuk: ['good', 'Masuk'],
+  masuk_gagal: ['bad', 'Gagal masuk'],
+  otp_gagal: ['bad', 'OTP salah'],
+  ekspor: ['muted', 'Ekspor'],
+  cadangan: ['muted', 'Cadangan'],
+}
+export const AUDIT_TABLE = {
+  penerimaan: 'Uang masuk',
+  hitung_kotak_infaq: 'Hitung kotak infaq',
+  pengajuan: 'Pengajuan',
+  rincian_pengajuan: 'Rincian pengajuan',
+  persetujuan: 'Persetujuan',
+  lpj: 'LPJ',
+  rincian_lpj: 'Rincian LPJ',
+  pemindahan_kas: 'Pindah kas',
+  alokasi_dana: 'Alokasi dana',
+  hitung_kas: 'Hitung kas',
+  mutasi_bank_impor: 'Mutasi bank',
+  rekonsiliasi: 'Rekonsiliasi',
+  rekening: 'Rekening',
+  program: 'Program',
+  jenis_dana: 'Jenis dana',
+  kategori: 'Kategori',
+  akun: 'Akun',
+  penerima_pembayaran: 'Penerima pembayaran',
+  pengaturan: 'Pengaturan',
+  divisi: 'Divisi',
+  unit: 'Unit',
+  pengguna: 'Pengguna',
+  penugasan: 'Penugasan',
+  kode_otp: 'Kode OTP',
+  perangkat_terverifikasi: 'Perangkat',
+  sesi_lolos_otp: 'Sesi OTP',
+}

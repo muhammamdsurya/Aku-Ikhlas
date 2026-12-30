@@ -2,10 +2,13 @@
 import Image from 'next/image'
 import Link from '@/components/link'
 import { usePathname } from 'next/navigation'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronsUpDown, Plus, SearchX } from 'lucide-react'
 import { initials } from '@/lib/format'
 import { INPUT, MENU, ROUTES, canOpen } from '@/lib/menu'
+import { READ_EVENT } from '@/lib/notices'
+import { supabase } from '@/lib/supabase'
+import { useQuery } from '@/lib/use-query'
 import EmptyState from './empty-state'
 import { useSession } from './session-provider'
 
@@ -34,9 +37,7 @@ export default function AppShell({ children }) {
           <div className="flex items-center gap-3">
             <Image src="/lambang.png" alt="Al-Ikhlas" width={44} height={44} priority className="rounded-kartu lg:hidden" />
             <ScopeSwitcher />
-            <Link href="/notifikasi" aria-label="Notifikasi" className={headerButton}>
-              <Bell className="size-5" aria-hidden="true" />
-            </Link>
+            <BellLink pathname={pathname} />
             <Link href="/profil" aria-label="Profil" className={headerButton}>
               <span className="text-sm font-semibold">{initials(user.nama)}</span>
             </Link>
@@ -63,6 +64,33 @@ export default function AppShell({ children }) {
         </main>
       </div>
     </div>
+  )
+}
+
+function BellLink({ pathname }) {
+  const [seen, setSeen] = useState(0)
+  useEffect(() => {
+    const again = () => setSeen((n) => n + 1)
+    window.addEventListener(READ_EVENT, again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      window.removeEventListener(READ_EVENT, again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [])
+  const { data: unread } = useQuery(
+    () => supabase.from('notifikasi').select('id', { count: 'exact', head: true }).is('dibaca_pada', null).then(({ count, error }) => ({ data: count, error })),
+    [pathname, seen],
+  )
+  return (
+    <Link href="/notifikasi" aria-label={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} className={`${headerButton} relative`}>
+      <Bell className="size-5" aria-hidden="true" />
+      {unread > 0 && (
+        <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-aksen-tombol px-1 text-xs font-bold">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </Link>
   )
 }
 

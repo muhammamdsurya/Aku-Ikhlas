@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button, Field, Notice } from '@/components/form'
 import PasswordInput from '@/components/password-input'
+import { SIGNED_IN_KEY } from '@/components/session-provider'
 import { isIdle, touch } from '@/lib/idle'
 import { authMessage } from '@/lib/messages'
 import { supabase } from '@/lib/supabase'
@@ -27,9 +28,11 @@ export default function LoginForm() {
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
+      if (error.code === 'invalid_credentials') supabase.rpc('catat_gagal_masuk', { email }).then() // FR-7.2
       setError(authMessage(error))
       return setBusy(false)
     }
+    sessionStorage.setItem(SIGNED_IN_KEY, '1')
     touch()
     router.replace('/') // the session check there decides whether OTP is needed
   }

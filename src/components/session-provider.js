@@ -6,6 +6,8 @@ import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { isCurrent, resolveScopes } from '@/lib/access'
 import { today } from '@/lib/format'
 import { isIdle, touch } from '@/lib/idle'
+import { claimPush, turnOffPush } from '@/lib/push'
+import { rpc } from '@/lib/rpc'
 import { supabase } from '@/lib/supabase'
 import { Button } from './form'
 
@@ -14,6 +16,7 @@ export const useSession = () => useContext(SessionContext)
 
 const SCOPE_KEY = 'active_scope'
 export const DEVICE_KEY = 'device_token'
+export const SIGNED_IN_KEY = 'signed_in' // set by the login form, until the sign-in is on record
 
 const endSession = () => supabase.auth.signOut({ scope: 'local' })
 
@@ -23,7 +26,16 @@ export async function signOut() {
   const keep = [DEVICE_KEY, supabase.auth.storageKey]
   Object.keys(localStorage).forEach((key) => keep.includes(key) || localStorage.removeItem(key))
   sessionStorage.clear()
+  await turnOffPush().catch(() => {}) // needs the session
   await endSession()
+}
+
+/** After the first valid session of a sign-in, OTP included (FR-7.2). Never blocks the app. */
+function recordSignIn() {
+  if (!sessionStorage.getItem(SIGNED_IN_KEY)) return
+  sessionStorage.removeItem(SIGNED_IN_KEY)
+  rpc('catat_kejadian', { tindakan: 'masuk' }).catch(() => sessionStorage.setItem(SIGNED_IN_KEY, '1'))
+  claimPush().catch(() => {})
 }
 
 async function load() {
@@ -37,6 +49,7 @@ async function load() {
   const valid = await supabase.rpc('sesi_sah')
   if (valid.error) throw valid.error
   if (!valid.data) return { redirect: '/masuk/otp' }
+  recordSignIn()
 
   const [user, secretariat] = await Promise.all([
     supabase

@@ -1,5 +1,5 @@
 import { headerRow, saveExcel } from './excel'
-import { shareFile } from './files'
+import { logExport, shareFile } from './files'
 import { formatDateTime, formatRupiah } from './format'
 import { newPdf, pdfAmount, pdfFile, pdfFooter, pdfHeading, pdfLines, pdfTable } from './pdf'
 
@@ -35,6 +35,7 @@ export async function saveReportExcel({ name, info, sections, user }) {
     ...info.filter(([, value]) => value).map(([label, value]) => [{ value: label }, { value }]),
     ...sections.flatMap((s) => [[], [{ value: s.title, ...bold, fontSize: 12 }], headerRow(s.columns), ...s.rows.map((r) => line(r.cells)), ...(s.total ? [line(s.total, { ...bold, backgroundColor: '#CCFBF1' })] : [])]),
   ]
+  await logExport(`${name}.xlsx`)
   await saveExcel(`${name}.xlsx`, [
     {
       sheet: 'Laporan', data, columns: [{ width: 38 }, ...Array(5).fill({ width: 18 })],

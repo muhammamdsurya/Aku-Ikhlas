@@ -1,20 +1,32 @@
 // Prepares local development: secrets, Supabase, migrations, .env.local and test users. Safe to repeat.
 import { execFileSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { existsSync, writeFileSync } from 'node:fs'
+import { createECDH, randomBytes } from 'node:crypto'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { TEST_OWNERS, TEST_PASSWORD, TEST_PROGRAMS, TEST_USERS } from './test-users.js'
 
 const supabase = (...args) =>
   execFileSync(process.execPath, ['node_modules/supabase/dist/supabase.js', ...args], { stdio: ['ignore', 'ignore', 'inherit'] })
 
-if (!existsSync('supabase/.env')) {
-  writeFileSync('supabase/.env', `# Local only\nSEND_EMAIL_HOOK_SECRET=v1,whsec_${randomBytes(32).toString('base64')}\n`)
+/** Adds the values that are not in the file yet. */
+function addEnv(file, values) {
+  const old = existsSync(file) ? readFileSync(file, 'utf8') : ''
+  for (const [key, value] of Object.entries(values)) if (!old.includes(`${key}=`)) appendFileSync(file, `${key}=${value}\n`)
 }
+const pair = createECDH('prime256v1')
+pair.generateKeys()
+addEnv('supabase/.env', {
+  SEND_EMAIL_HOOK_SECRET: `v1,whsec_${randomBytes(32).toString('base64')}`,
+  VAPID_PRIVATE_KEY: pair.getPrivateKey('base64url'),
+  APP_URL: 'http://localhost:3000',
+})
+pair.setPrivateKey(readFileSync('supabase/.env', 'utf8').match(/VAPID_PRIVATE_KEY=(\S+)/)[1], 'base64url')
 supabase('start')
 supabase('migration', 'up')
 
-const { loadUnits, publicEnv, setup } = await import('./helpers.js') // needs a running stack
-if (!existsSync('.env.local')) writeFileSync('.env.local', publicEnv)
+const { loadUnits, publicEnv, setup, sql } = await import('./helpers.js') // needs a running stack
+addEnv('.env.local', { ...publicEnv, NEXT_PUBLIC_VAPID_PUBLIC_KEY: pair.getPublicKey('base64url') })
+// Address of the project as seen from inside the database container
+sql(`select vault.create_secret('http://kong:8000', 'alamat_proyek') where not exists (select 1 from vault.secrets where name = 'alamat_proyek')`)
 
 const id = await loadUnits()
 const save = async (query) => {
