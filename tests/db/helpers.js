@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createClient } from '@supabase/supabase-js'
 
 // URL and keys come from the local CLI, so tests can never reach production.
@@ -13,6 +13,8 @@ const connect = (key) => createClient(status.API_URL, key, { auth: { persistSess
 /** Secret key: prepares data only, never tests RLS (PRD 10). */
 export const setup = connect(status.SECRET_KEY ?? status.SERVICE_ROLE_KEY)
 
+export const publicEnv = `NEXT_PUBLIC_SUPABASE_URL=${status.API_URL}\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${status.PUBLISHABLE_KEY}\n`
+
 /** Catalog queries the API cannot reach. */
 export const sql = (query) =>
   execFileSync(
@@ -26,6 +28,25 @@ const unwrap = ({ data, error }) => {
   return data
 }
 
+export const connectUser = () => connect(status.PUBLISHABLE_KEY ?? status.ANON_KEY)
+
+export async function signIn(email, password) {
+  const db = connectUser()
+  const { session } = unwrap(await db.auth.signInWithPassword({ email, password }))
+  return { db, session }
+}
+
+/** Latest code mailed to this address, read from the local Edge Function log (PRD Q-3). */
+export async function mailedCode(email, except) {
+  for (let i = 0; i < 20; i++) {
+    const { stdout, stderr } = spawnSync('docker', ['logs', '--since', '5m', 'supabase_edge_runtime_AkuIkhlas'], { encoding: 'utf8' })
+    const code = (stdout + stderr).split('\n').filter((l) => l.includes(`[local mail] ${email} `)).at(-1)?.match(/(\d{6})\s*$/)?.[1]
+    if (code && code !== except) return code
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error(`No code mailed to ${email}`)
+}
+
 /** Creates a fictional user with the given assignments and signs in with a real token. */
 export async function createUser(name, assignments = [], { otp = true } = {}) {
   const email = `${name}.${crypto.randomUUID().slice(0, 8)}@uji.test`
@@ -35,13 +56,12 @@ export async function createUser(name, assignments = [], { otp = true } = {}) {
   for (const a of assignments) {
     unwrap(await setup.from('penugasan').insert({ mulai: '2026-01-01', ...a, id_pengguna: user.id }))
   }
-  const db = connect(status.PUBLISHABLE_KEY ?? status.ANON_KEY)
-  const { session } = unwrap(await db.auth.signInWithPassword({ email, password }))
+  const { db, session } = await signIn(email, password)
   if (otp) {
     const { session_id } = JSON.parse(Buffer.from(session.access_token.split('.')[1], 'base64url'))
     unwrap(await setup.from('sesi_lolos_otp').insert({ id_sesi: session_id, id_pengguna: user.id }))
   }
-  return { id: user.id, db }
+  return { id: user.id, email, password, db, session }
 }
 
 /** { PDK: 'uuid', 'PDK/TK': 'uuid', ... } */

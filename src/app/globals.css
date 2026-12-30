@@ -70,6 +70,38 @@
   background: rgb(19 78 74 / 0.45);
 }
 
+/* One table, two layouts (UI-3): cards on phones, table from 1024 px. */
+@layer components {
+  .data {
+    @apply w-full max-lg:block lg:border-separate lg:border-spacing-0 lg:rounded-kartu lg:bg-white lg:shadow-kartu;
+  }
+  .data thead {
+    @apply max-lg:sr-only;
+  }
+  .data th {
+    @apply px-5 py-4 text-left text-sm font-medium text-gray-600;
+  }
+  .data tbody {
+    @apply max-lg:grid max-lg:grid-cols-1 max-lg:gap-3 md:max-lg:grid-cols-2;
+  }
+  .data tbody tr {
+    @apply relative transition-colors duration-200 max-lg:grid max-lg:grid-cols-1 max-lg:content-start max-lg:gap-3 max-lg:rounded-kartu max-lg:bg-white max-lg:p-4 max-lg:shadow-kartu lg:hover:bg-utama-muda/30;
+  }
+  .data tbody td {
+    @apply min-w-0 lg:border-t lg:border-gray-100 lg:px-5 lg:py-3;
+  }
+}
+
+.modal {
+  @apply m-0 mt-auto max-h-[92dvh] w-full max-w-none rounded-t-kartu bg-white p-0 text-teks shadow-2xl sm:m-auto sm:max-w-lg sm:rounded-kartu;
+}
+.modal[open] {
+  animation: enter 0.25s ease-out both;
+}
+.modal::backdrop {
+  background: rgb(19 78 74 / 0.45);
+}
+
 .enter {
   animation: enter 0.3s ease-out both;
 }

@@ -60,4 +60,12 @@ const EXTRA = {
   pembina: [],
   admin: [],
 }
-export const moreMenu = (role) => [...EXTRA[role], '/notifikasi', '/profil', '/bantuan']
+const COMMON = ['/notifikasi', '/profil', '/bantuan', '/lainnya']
+const menuPaths = (role) => MENU[role].filter((i) => i !== INPUT).map((i) => [i].flat()[0])
+const allPaths = (roles) => [...new Set([...roles.flatMap((r) => [...menuPaths(r), ...EXTRA[r]]), ...COMMON])]
+
+/** Everything the user may open that is not in the current bottom menu, other roles included. */
+export const moreMenu = (role, roles) => allPaths([role, ...roles]).filter((p) => !menuPaths(role).includes(p))
+
+/** '/penerimaan/baru' belongs to '/penerimaan'. */
+export const canOpen = (path, roles) => allPaths(roles).includes('/' + path.split('/')[1])

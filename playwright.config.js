@@ -3,8 +3,9 @@ import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  workers: 2,
-  timeout: 30_000,
+  workers: 3,
+  timeout: 60_000,
+  expect: { timeout: 15_000 }, // Edge Functions start cold on a busy machine
   reporter: 'line',
   use: {
     baseURL: 'http://localhost:3100',

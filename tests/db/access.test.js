@@ -74,15 +74,29 @@ test('3.5 staff sees only their own rows and cannot write access tables', async 
   assert.match((await staff.db.rpc('simpan_penugasan', { data: {} })).error.message, /tidak berwenang/)
 })
 
-test('AK-4 admin without OTP and deactivated users get zero rows', async () => {
+test('AK-4 admin without OTP gets zero rows', async () => {
   const noOtp = await createUser('admin-tanpa-otp', [{ peran: 'admin' }], { otp: false })
   assert.equal(await count(noOtp.db, 'divisi'), 0)
   assert.match((await noOtp.db.rpc('simpan_penugasan', { data: {} })).error.message, /masuk kembali/)
 
-  const leaver = await createUser('staf-keluar', [{ peran: 'staf', id_divisi: id.SOS }])
-  assert.equal(await count(leaver.db, 'divisi'), 6)
-  assert.equal((await admin.db.from('pengguna').update({ aktif: false }).eq('id', leaver.id)).error, null)
-  assert.equal(await count(leaver.db, 'divisi'), 0)
+})
+
+test('UT-03 (AK-4) a deactivated user gets zero rows and every function refuses', async () => {
+  const [leaver, exAdmin] = await Promise.all([
+    createUser('staf-keluar', [{ peran: 'staf', id_divisi: id.SOS }]),
+    createUser('admin-keluar', [{ peran: 'admin' }]),
+  ])
+  const tables = ['divisi', 'unit', 'pengguna', 'penugasan', 'nama_pengguna']
+  for (const t of tables) assert.ok((await count(leaver.db, t)) > 0, t)
+
+  const off = await admin.db.from('pengguna').update({ aktif: false }).in('id', [leaver.id, exAdmin.id]).select('id')
+  assert.equal(off.data.length, 2)
+  for (const user of [leaver, exAdmin]) {
+    for (const t of tables) assert.equal(await count(user.db, t), 0, t)
+    assert.equal((await user.db.rpc('sesi_sah')).data, false)
+    assert.match((await user.db.rpc('simpan_penugasan', { data: {} })).error.message, /masuk kembali/)
+    assert.match((await user.db.rpc('cabut_perangkat', { id_pengguna: user.id })).error.message, /masuk kembali/)
+  }
 })
 
 test('AK-9 assignments apply only between mulai and berakhir', async () => {

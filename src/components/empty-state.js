@@ -1,4 +1,4 @@
-export default function EmptyState({ icon: Icon, text = 'Belum ada data' }) {
+export default function EmptyState({ icon: Icon, text = 'Belum ada data', children }) {
   return (
     <section className="enter grid min-h-[52dvh] place-content-center justify-items-center gap-6 rounded-kartu bg-white p-8 shadow-kartu">
       <div className="relative grid size-36 place-items-center">
@@ -14,6 +14,7 @@ export default function EmptyState({ icon: Icon, text = 'Belum ada data' }) {
         <Icon className="relative size-11 text-utama" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <p className="text-lg font-semibold text-balance">{text}</p>
+      {children}
     </section>
   )
 }

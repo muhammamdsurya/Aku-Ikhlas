@@ -3,16 +3,18 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef } from 'react'
-import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, Plus, UserRound } from 'lucide-react'
-import { INPUT, MENU, ROUTES } from '@/lib/menu'
-import { SCOPE, useRole } from '@/lib/role'
+import { ArrowDownLeft, ArrowUpRight, Bell, ChevronLeft, ChevronsUpDown, Plus, SearchX } from 'lucide-react'
+import { initials } from '@/lib/format'
+import { INPUT, MENU, ROUTES, canOpen } from '@/lib/menu'
+import EmptyState from './empty-state'
+import { useSession } from './session-provider'
 
 const headerButton =
   'grid size-12 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors duration-200 hover:bg-white/20'
 
 export default function AppShell({ children }) {
   const pathname = usePathname()
-  const role = useRole()
+  const { user, role, roles } = useSession()
   const parent = pathname.slice(0, pathname.lastIndexOf('/'))
   const title = pathname === '/' ? 'Assalamu’alaikum' : ROUTES[pathname]?.title
 
@@ -31,14 +33,12 @@ export default function AppShell({ children }) {
         <header className="grid gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-6 text-white lg:px-10 lg:pt-6">
           <div className="flex items-center gap-3">
             <Image src="/lambang.png" alt="Al-Ikhlas" width={44} height={44} priority className="rounded-kartu lg:hidden" />
-            <p className="min-w-0 flex-1 truncate text-sm font-medium" data-testid="active-scope">
-              {SCOPE[role]}
-            </p>
+            <ScopeSwitcher />
             <Link href="/notifikasi" aria-label="Notifikasi" className={headerButton}>
               <Bell className="size-5" aria-hidden="true" />
             </Link>
             <Link href="/profil" aria-label="Profil" className={headerButton}>
-              <UserRound className="size-5" aria-hidden="true" />
+              <span className="text-sm font-semibold">{initials(user.nama)}</span>
             </Link>
           </div>
           <div className="flex items-center gap-2">
@@ -57,9 +57,40 @@ export default function AppShell({ children }) {
           key={pathname}
           className="flex-1 rounded-t-kartu bg-latar px-4 pt-5 pb-32 outline-none lg:rounded-tr-none lg:px-10 lg:pt-8 lg:pb-10"
         >
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="mx-auto max-w-6xl">
+            {canOpen(pathname, roles) ? children : <EmptyState icon={SearchX} text="Data tidak ditemukan" />}
+          </div>
         </main>
       </div>
+    </div>
+  )
+}
+
+/** Active division (UI-10). A native select when there is a choice (FR-1.6). */
+function ScopeSwitcher() {
+  const { scope, scopes, setScope } = useSession()
+  if (scopes.length === 1) {
+    return (
+      <p className="min-w-0 flex-1 truncate text-sm font-medium" data-testid="active-scope">
+        {scope.label}
+      </p>
+    )
+  }
+  return (
+    <div className="relative min-w-0 flex-1 sm:max-w-72" data-testid="active-scope">
+      <select
+        value={scope.id}
+        onChange={(e) => setScope(e.target.value)}
+        aria-label="Divisi aktif"
+        className="h-12 w-full appearance-none truncate rounded-tombol bg-white/10 pr-9 pl-3.5 text-sm font-medium text-white transition-colors hover:bg-white/20 *:text-teks"
+      >
+        {scopes.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.label}
+          </option>
+        ))}
+      </select>
+      <ChevronsUpDown className="pointer-events-none absolute top-4 right-3 size-4" aria-hidden="true" />
     </div>
   )
 }
