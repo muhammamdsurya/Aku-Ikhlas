@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { after, before, test } from 'node:test'
 import { today } from '../../src/lib/format.js'
-import { attach, call, connectUser, createAccount, createUser, insertRow, loadMaster, loadUnits, publicEnv, receive, setup, sql } from './helpers.js'
+import { attach, call, connectUser, createAccount, createUser, insertRow, loadMaster, loadUnits, publicEnv, receive, setup, signIn, sql } from './helpers.js'
 
 let id, fund, category, users, server
 const inbox = [] // what the push service received
@@ -243,6 +243,18 @@ test('FR-7.2 FR-7.3 sign-ins, failed sign-ins and exports are on record, for ket
   await call(users.head, 'catat_kejadian', { tindakan: 'ekspor', rincian: { berkas: 'Laporan.pdf' } })
   const [row] = unwrap(await users.audit.db.from('jejak_audit').select('tindakan, nilai_baru').eq('id_pengguna', users.head.id).eq('tindakan', 'ekspor'))
   assert.deepEqual(row.nilai_baru, { berkas: 'Laporan.pdf' })
+})
+
+test('FR-7.2 a repeated sign-in entry counts once per session', async () => {
+  const user = await createUser('masuk-sekali', [{ peran: 'staf', id_divisi: id.SOS }])
+  const entries = async (action) => unwrap(await users.audit.db.from('jejak_audit').select('id').eq('id_pengguna', user.id).eq('tindakan', action)).length
+  const send = (who, action) => Promise.all([1, 2, 3].map(() => call(who, 'catat_kejadian', { tindakan: action })))
+  await send(user, 'masuk')
+  assert.equal(await entries('masuk'), 1)
+  await send(await signIn(user.email, user.password), 'masuk') // a second device
+  assert.equal(await entries('masuk'), 2)
+  await send(user, 'ekspor')
+  assert.equal(await entries('ekspor'), 3)
 })
 
 test('NF-5 the nightly backup reports with its secret, a failure tells admins only', async () => {

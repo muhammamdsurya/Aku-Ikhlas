@@ -68,6 +68,7 @@ Answers and readings that PRD.md does not state.
 | Numbers in push texts (FR-7.7) | 7 digits or more in the free text are replaced by `***` |
 | `catat_gagal_masuk` | Extra limit of 100 records per minute for all emails, so nobody can fill the free database |
 | Export log (FR-7.2) | Every PDF and Excel with data, kwitansi and bukti kas included. File name only |
+| Sign-in log (FR-7.2) | One entry per session. A page left too early sends it again, the database keeps the first |
 | VAPID public key | Edge Functions derive it from `VAPID_PRIVATE_KEY`, so it is not set twice |
 | Offline use (PW-3) | Name, role and form choices (names only, no money) are kept in `localStorage` and removed with the session |
 | Drafts on a phone | Not encrypted. The app shows a draft only to the user who made it, and only that user's Keluar deletes it |

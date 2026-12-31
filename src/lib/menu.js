@@ -69,5 +69,6 @@ const allPaths = (roles) => [...new Set([...roles.flatMap((r) => [...menuPaths(r
 /** Everything the user may open that is not in the current bottom menu, other roles included. */
 export const moreMenu = (role, roles) => allPaths([role, ...roles]).filter((p) => !menuPaths(role).includes(p))
 
-/** '/penerimaan/baru' belongs to '/penerimaan'. */
-export const canOpen = (path, roles) => allPaths(roles).includes('/' + path.split('/')[1])
+/** '/penerimaan/detail' belongs to '/penerimaan', the forms only open for roles with the Input button. */
+export const canOpen = (path, roles) =>
+  allPaths(roles).includes('/' + path.split('/')[1]) && (!path.endsWith('/baru') || roles.some((r) => MENU[r].includes(INPUT)))

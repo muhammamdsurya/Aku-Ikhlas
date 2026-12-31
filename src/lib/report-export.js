@@ -21,21 +21,19 @@ export async function shareReportPdf({ name, info, sections, notes = [], sign, u
     }
     y = await pdfTable(doc, pdfHeading(doc, s.title, y + 4), { head: s.columns, body: s.rows.map((r) => money(r.cells)), foot: s.total && money(s.total), right: others(s.columns), strong: s.rows.flatMap((r, i) => (r.strong ? [i] : [])) })
   }
-  for (const [title, text] of notes) {
-    const lines = doc.setFontSize(10).splitTextToSize(text, width - 20)
-    if (y > 270 - lines.length * 5) {
-      doc.addPage()
-      y = 14
-    }
+  // Notes and signatures stay together on one page
+  const texts = notes.map(([title, text]) => [title, doc.setFont('helvetica', 'normal').setFontSize(10).splitTextToSize(text, width - 20)])
+  const rest = texts.reduce((height, [, lines]) => height + 11 + lines.length * 5, sign ? 36 : 0)
+  if (rest && y + rest > 280) {
+    doc.addPage()
+    y = 14
+  }
+  for (const [title, lines] of texts) {
     y = pdfHeading(doc, title, y + 3) + 5
     doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(31, 41, 55).text(lines, 10, y)
     y += lines.length * 5
   }
   if (sign) {
-    if (y > 235) {
-      doc.addPage()
-      y = 14
-    }
     const column = (width - 20) / sign.length
     sign.forEach((who, i) => {
       const x = 10 + column * (i + 0.5)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
+import { today } from '../../src/lib/format.js'
 import { attach, balance, call, createAccount, createProgram, createUser, loadMaster, loadUnits, receive, setup } from './helpers.js'
 
 let id, fund, category, staff, treasurer, chair, bank, cash
@@ -151,7 +152,7 @@ test('UT-25 (UG-9) a closed month refuses new transactions until ketua opens it'
   const save = (saldo_bank, bulan = '2026-01-01') => call(treasurer, 'simpan_rekonsiliasi', { id_rekening: account.id, bulan, saldo_bank })
   const draft = await save(999_999)
   await assert.rejects(call(treasurer, 'sahkan_rekonsiliasi', { id: draft }), /selisih Rp1\b/)
-  await assert.rejects(save(1, '2026-12-01'), /belum berakhir/)
+  await assert.rejects(save(1, today()), /belum berakhir/)
   await assert.rejects(save('NaN'), /_angka/)
   assert.equal(await save(1_000_000), draft)
 
