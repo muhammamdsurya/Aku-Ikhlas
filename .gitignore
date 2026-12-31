@@ -20,7 +20,7 @@ supabase/.branches/
 
 # Filled in by hand with a real address and password
 docs/AKUN-DEMO.md
-supabase/demo.sql
+supabase/demo*.sql
 
 # Exports and backups hold donor data
 *.xlsx

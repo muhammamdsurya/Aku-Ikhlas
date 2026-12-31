@@ -148,20 +148,24 @@ GitHub, **Settings > Secrets and variables > Actions**:
 
 ## 7. Data demo
 
-Hanya untuk proyek Supabase khusus demo, bukan untuk pembukuan asli (PRD 11). Data yang sudah masuk tidak bisa dihapus lewat aplikasi.
+Hanya sebelum pembukuan asli dimulai. Skripnya menolak bila sudah ada transaksi. Isian di bawah jangan disimpan ke Git.
 
-1. Selesaikan langkah 1 dan 2 di proyek demo. Langkah 4 tidak perlu.
-2. Buka [supabase/demo.sql](../supabase/demo.sql), isi `email_demo` (alamat Gmail yang bisa dibuka) dan `sandi_demo` di bagian atas.
-   Jangan menyimpan isian itu ke Git.
-3. Tempel semua isinya di SQL Editor, lalu **Run** sekali.
+1. Buka [supabase/demo.sql](../supabase/demo.sql), isi `email_demo` (alamat Gmail yang bisa dibuka) dan `sandi_demo` di bagian atas.
+2. Tempel semua isinya di SQL Editor, lalu **Run** sekali.
+3. Bila datanya sudah masuk tetapi akun demo masih nonaktif, isi dan jalankan [supabase/demo-akun.sql](../supabase/demo-akun.sql). Skrip itu
+   juga untuk mengganti sandinya.
 
 Masuk dengan `nama+AKUN@gmail.com`, misalnya `nama+ketua@gmail.com`. Semua kode masuk ke satu kotak surat itu.
 
-Daftar yang bisa dibagikan ada di [AKUN-DEMO.md](AKUN-DEMO.md). Berkas ini dan `demo.sql` hanya ada di komputer pembuat,
+Daftar yang bisa dibagikan ada di [AKUN-DEMO.md](AKUN-DEMO.md). Berkas ini, `demo.sql`, dan `demo-akun.sql` hanya ada di komputer pembuat,
 tidak dikirim ke GitHub, karena diisi sandi.
 
 Alur yang enak ditunjukkan: `staf.dkm` membuat pengajuan, `kepala.dkm` menyetujui, `bendahara` memeriksa, `ketua` menyetujui bila di atas Rp2.000.000,
 lalu `bendahara` mencairkan.
+
+**Sebelum dipakai sungguhan**, jalankan [supabase/bersihkan-demo.sql](../supabase/bersihkan-demo.sql) di SQL Editor. Yang dihapus: akun demo, rekening demo,
+dan SEMUA transaksi, termasuk yang dicatat sendiri selama demo. Akun, divisi, rekening, dan program asli tetap ada. Jejak audit juga tetap (NF-4),
+dan foto yang diunggah selama demo dihapus lewat menu Storage.
 
 ## 8. Memperbarui aplikasi
 

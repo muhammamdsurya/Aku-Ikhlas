@@ -137,6 +137,7 @@ test('story: receipt, request, payout, LPJ, journal, closing the year', async ({
       start = { ...start, advances: start.advances - late.nilai, assets: start.assets - late.nilai }
       await staff.goto(href)
       await staff.getByRole('link', { name: 'Ubah' }).click()
+      await expect(staff.getByRole('heading', { name: 'Ajukan dana' })).toBeVisible() // the detail page has its own Kirim
       await staff.getByRole('button', { name: 'Kirim' }).click()
     }
     await expect(staff.getByText('Menunggu Kepala').first()).toBeVisible()

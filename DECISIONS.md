@@ -107,3 +107,4 @@ Answers and readings that PRD.md does not state.
 | Donated goods | Not in the figures (6.3), said so in the notes of the report. Bendahara can add a journal |
 | Who reads accounting | Bendahara, Ketua and Pengawas everything, Kepala and Sekretaris their division, Pembina the combined report only (A-6) |
 | Debit and kredit (UI-7) | Only on `/akuntansi`, which staff cannot open |
+| Demo data online (PRD 11) | The owner asked for it on the real project while it had no transactions. `bersihkan-demo.sql` removes it before real use, the audit trail stays |
