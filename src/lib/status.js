@@ -54,7 +54,7 @@ export const DECISION = { setuju: 'Setuju', kembalikan: 'Dikembalikan', tolak: '
 export const ALLOCATION_STATUS = { menunggu_ketua: ['wait', 'Menunggu Ketua'], disetujui: ['good', 'Disetujui'], ditolak: ['bad', 'Ditolak'] }
 export const ACCOUNT_KIND = { bank: ['Bank', Landmark], kas_tunai: ['Kas tunai', Banknote], kas_kecil: ['Kas kecil', Coins] }
 export const LEDGER_SOURCE = {
-  penerimaan: 'Uang masuk', pengajuan: 'Pencairan', lpj: 'LPJ', pemindahan_kas: 'Pindah kas', alokasi_dana: 'Alokasi dana', hitung_kas: 'Hitung kas',
+  penerimaan: 'Uang masuk', pengajuan: 'Pencairan', lpj: 'LPJ', pemindahan_kas: 'Pindah kas', alokasi_dana: 'Alokasi dana', hitung_kas: 'Hitung kas', jurnal: 'Jurnal penyesuaian',
 }
 export const BANK_LINE_STATUS = { belum: ['wait', 'Belum cocok'], cocok: ['good', 'Cocok'], diabaikan: ['muted', 'Diabaikan'] }
 
@@ -87,6 +87,9 @@ export const AUDIT_TABLE = {
   jenis_dana: 'Jenis dana',
   kategori: 'Kategori',
   akun: 'Akun',
+  jurnal: 'Jurnal',
+  jurnal_rincian: 'Rincian jurnal',
+  buku_tahunan: 'Tutup buku',
   penerima_pembayaran: 'Penerima pembayaran',
   pengaturan: 'Pengaturan',
   divisi: 'Divisi',

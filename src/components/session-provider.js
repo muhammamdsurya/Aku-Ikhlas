@@ -17,6 +17,7 @@ export const useSession = () => useContext(SessionContext)
 
 const SCOPE_KEY = 'active_scope'
 export const DEVICE_KEY = 'device_token'
+export const COMPACT_KEY = 'compact_menu'
 export const SIGNED_IN_KEY = 'signed_in' // set by the login form, until the sign-in is on record
 
 /** Offline the server cannot be told, so the session is removed from this device only. */
@@ -38,7 +39,7 @@ function savedProfile() {
 /** PW-5: clears all local data except the verified device token. */
 export async function signOut() {
   // Clear first: ending the session waits for the server.
-  const keep = [DEVICE_KEY, supabase.auth.storageKey]
+  const keep = [DEVICE_KEY, COMPACT_KEY, supabase.auth.storageKey]
   Object.keys(localStorage).forEach((key) => keep.includes(key) || localStorage.removeItem(key))
   sessionStorage.clear()
   await turnOffPush().catch(() => {}) // needs the session

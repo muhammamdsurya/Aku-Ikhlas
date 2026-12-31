@@ -184,3 +184,10 @@ Terakhir kirim kode ke GitHub, lalu Vercel membuat versi baru sendiri.
 | `NotAllowedError` | HP: Setelan > Aplikasi > Chrome (dan Aku-Ikhlas) > Notifikasi > izinkan |
 | `AbortError` | Matikan VPN, DNS pribadi, atau pemblokir iklan. Coba jaringan lain. Di Brave, nyalakan "Use Google services for push messaging" |
 | `InvalidAccessError` | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` di Vercel salah atau kosong. Perbaiki, lalu Redeploy |
+
+## 10. Mulai akuntansi
+
+1. Buka Data master, Akun. Minta orang yang paham akuntansi memeriksa daftarnya.
+2. Buka Akuntansi, Jurnal. Catat aset lama, utang, dan piutang per tanggal mulai. Saldo kas dan bank tidak perlu, sudah otomatis.
+3. Setiap akhir tahun: rekonsiliasi Desember, jurnal penyusutan, lalu Akuntansi, Laporan, Tutup buku.
+4. Unduh PDF tahunan untuk ditandatangani. Batas undang-undang adalah lima bulan setelah tahun berakhir.

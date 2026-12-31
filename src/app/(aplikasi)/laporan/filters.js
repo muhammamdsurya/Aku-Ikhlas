@@ -11,7 +11,7 @@ const PERIODS = [['month', 'Bulanan'], ['year', 'Tahunan'], ['custom', 'Atur']]
 const RANGE = { month: monthRange, year: yearRange }
 
 /** FR-6.2. `choices` is { divisions, programs }. Pembina only picks the period (A-6). `yearly` offers years only. */
-export default function Filters({ filter, choices, onChange, combined, yearly }) {
+export default function Filters({ filter, choices, onChange, combined, yearly, periods = PERIODS }) {
   const { scope } = useSession()
   const [custom, setCustom] = useState(false)
   const kind = yearly ? 'year' : custom ? 'custom' : periodKind(filter)
@@ -37,7 +37,7 @@ export default function Filters({ filter, choices, onChange, combined, yearly })
       {!yearly && (
         <Tabs
           label="Periode"
-          items={PERIODS}
+          items={periods}
           value={kind}
           onChange={(key) => {
             setCustom(key === 'custom')

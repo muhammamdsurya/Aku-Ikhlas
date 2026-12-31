@@ -1,5 +1,5 @@
 import {
-  ArrowDownLeft, ArrowUpRight, Bell, Building2, ChartColumn, ChartPie, CircleHelp, ClipboardCheck, FileSearch,
+  ArrowDownLeft, ArrowUpRight, Bell, BookOpen, Building2, ChartColumn, ChartPie, CircleHelp, ClipboardCheck, FileSearch,
   FileText, HandCoins, House, Landmark, LayoutGrid, ListChecks, Newspaper, Receipt, Settings2,
   SquarePen, Target, UserRound, Users,
 } from 'lucide-react'
@@ -20,6 +20,7 @@ export const ROUTES = {
   '/rekening/rekonsiliasi': { title: 'Rekonsiliasi', icon: ListChecks },
   '/dashboard': { title: 'Dashboard', icon: ChartColumn },
   '/laporan': { title: 'Laporan', icon: ChartPie },
+  '/akuntansi': { title: 'Akuntansi', icon: BookOpen },
   '/laporan/papan': { title: 'Papan pengumuman', icon: Newspaper },
   '/program': { title: 'Program', icon: Target },
   '/program/detail': { title: 'Detail program', icon: Target },
@@ -53,12 +54,12 @@ export const MENU = {
 const EXTRA = {
   staf: ['/dashboard', '/rekening', '/laporan', '/program'],
   panitia: ['/dashboard', '/program', '/laporan'],
-  kepala: ['/dashboard', '/penerimaan', '/pengajuan', '/rekening', '/program'],
-  sekretaris: ['/dashboard', '/penerimaan', '/pengajuan', '/rekening', '/program'],
-  bendahara: ['/dashboard', '/penerimaan', '/pengajuan', '/laporan', '/program', '/master'],
-  ketua: ['/dashboard', '/penerimaan', '/pengajuan', '/program', '/master', '/audit'],
-  pengawas: ['/dashboard', '/pengajuan', '/rekening', '/program'],
-  pembina: ['/dashboard'],
+  kepala: ['/dashboard', '/akuntansi', '/penerimaan', '/pengajuan', '/rekening', '/program'],
+  sekretaris: ['/dashboard', '/akuntansi', '/penerimaan', '/pengajuan', '/rekening', '/program'],
+  bendahara: ['/dashboard', '/akuntansi', '/penerimaan', '/pengajuan', '/laporan', '/program', '/master'],
+  ketua: ['/dashboard', '/akuntansi', '/penerimaan', '/pengajuan', '/program', '/master', '/audit'],
+  pengawas: ['/dashboard', '/akuntansi', '/pengajuan', '/rekening', '/program'],
+  pembina: ['/dashboard', '/akuntansi'],
   admin: [],
 }
 const COMMON = ['/notifikasi', '/profil', '/bantuan', '/lainnya']

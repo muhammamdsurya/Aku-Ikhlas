@@ -60,4 +60,15 @@ test('8.3 Input opens two options and closes after a choice, UI-2 left menu on l
   await page.setViewportSize({ width: 1280, height: 800 })
   const box = await nav(page).boundingBox()
   expect([box.x, box.y, box.height]).toEqual([0, 0, 800])
+
+  // Icons only, names stay for screen readers, and the choice is kept
+  await nav(page).getByRole('button', { name: 'Perkecil menu' }).click()
+  await page.reload()
+  await expect(nav(page).getByRole('button', { name: 'Perbesar menu' })).toBeVisible()
+  expect((await nav(page).boundingBox()).width).toBe(88)
+  expect((await nav(page).getByRole('link', { name: 'Uang masuk' }).locator('span').last().boundingBox()).width).toBeLessThanOrEqual(1)
+  await nav(page).getByRole('link', { name: 'Uang masuk' }).click()
+  await expect(page).toHaveURL('/penerimaan')
+  await nav(page).getByRole('button', { name: 'Perbesar menu' }).click()
+  expect((await nav(page).boundingBox()).width).toBe(248)
 })

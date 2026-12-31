@@ -87,3 +87,22 @@ Answers and readings that PRD.md does not state.
 | Report period (user) | Any month or any year. The yearly report also has a table per month |
 | Dashboard (user) | Outside the PRD. `arus_bulanan` uses the scope and the rules of `laporan_ringkas`: no titipan and no saldo awal in the totals. Open to every role with a report |
 | Turning on notifications | Three tries on `AbortError`. A new Chrome needed 25 to 34 seconds for its first registration at Google |
+| Roles (2026-12-31, user) | All 9 stay. They match the board of a foundation (Pembina, Pengawas, Pengurus), its divisions and committees, plus Admin |
+| Name of the notice board report (user) | "Laporan keuangan", because the foundation is more than a mosque |
+| Header (user) | Name and role of the signed-in user next to the division on every page. The home title is "Beranda" |
+| Side menu on a laptop (user) | Can shrink to icons. The choice stays on that browser |
+| Modul 10 started before the rest of Tahap 2 (user) | Simple accounting for the whole foundation. Not included: budget, asset register, student bills, payroll, tax |
+| Automatic journals | Not stored. The view `baris_jurnal` derives them from the ledger, so both can never differ |
+| Fixed accounts of the automatic journal | Column `akun.kunci`. Code and name can change, group and status cannot |
+| Advances and unknown receipts | Wait on 1201 and 2101 until the LPJ or the fund is known, the same rule as UG-1 |
+| Money of a `titipan` fund | Always a liability, never income |
+| Opening balance and allocations | Go to net assets (3101 or 3102 by the kind of fund), not to income |
+| Cash count differences | 4199 when over, 5199 when short |
+| New accounts 1301, 1401, 1402, 2201, 5106 | Proposal like A-7, for receivables, fixed assets, depreciation and debts. An accountant should check them |
+| Adjusting journals | Bendahara only. Cash, bank, advances, unknown receipts and titipan are refused, they follow the transactions. Corrections are a reversal dated today |
+| Closing a year | Bendahara closes a finished year, Ketua opens the last closed one with a reason. It locks every date up to 31 December. No closing entries, the reports start income and expense at 0 on 1 January |
+| Closing with open points | Only receipts that wait for verification stop it. Missing bank reconciliations and open advances are shown |
+| Layout of the ISAK 335 reports | Follows the accounts in `/master`: name, code and group. Assets and liabilities are not split into current and non-current |
+| Donated goods | Not in the figures (6.3), said so in the notes of the report. Bendahara can add a journal |
+| Who reads accounting | Bendahara, Ketua and Pengawas everything, Kepala and Sekretaris their division, Pembina the combined report only (A-6) |
+| Debit and kredit (UI-7) | Only on `/akuntansi`, which staff cannot open |

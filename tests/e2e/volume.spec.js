@@ -47,6 +47,9 @@ test('NF-1 lists open within 2 seconds with 100,000 transactions', async ({ page
     await measure(p, `${who} beranda`, '/', (page) => page.getByText('Saldo rekening').first())
     await measure(p, `${who} laporan`, '/laporan', (page) => page.getByText('Infaq rutin (GEBU)').first())
   }
+  await measure(other, 'bendahara akuntansi', '/akuntansi', (page) => page.getByRole('row').nth(5))
+  await measure(other, 'bendahara buku besar', '/akuntansi?lihat=buku', (page) => page.getByRole('button', { name: /^Kas tunai/ }))
+  await measure(other, 'bendahara jurnal', '/akuntansi?lihat=jurnal', (page) => page.getByRole('listitem').filter({ hasText: 'Infaq transfer' }).first())
   console.log(times)
   for (const [name, ms] of Object.entries(times)) expect(ms, name).toBeLessThan(2000)
 })

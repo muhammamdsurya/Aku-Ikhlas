@@ -15,6 +15,9 @@ test('FR-1.1 staff signs in without OTP, pages need a session', async ({ page })
   await expect(page.getByRole('main').getByRole('alert')).toHaveText('Email atau kata sandi salah.')
   await fillLogin(page, user)
   await expect(page.getByTestId('active-scope')).toHaveText('Pendidikan, TK')
+  await expect(page.getByRole('heading', { level: 1, name: 'Beranda' })).toBeVisible()
+  await expect(page.getByRole('banner').getByText('masuk-staf')).toBeVisible()
+  await expect(page.getByTestId('active-role')).toHaveText('Staf')
 
   await page.goto('/pengguna') // AK-2
   await expect(page.getByText('Data tidak ditemukan')).toBeVisible()

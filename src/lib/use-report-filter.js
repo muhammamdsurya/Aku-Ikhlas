@@ -9,11 +9,11 @@ const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') && !Number.isNaN(Date.
 const isId = (s) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s ?? '')
 
 /** Report filter in the address, so Back returns to the same report. The active division always wins (FR-1.6). */
-export function useReportFilter() {
+export function useReportFilter(startRange = monthRange) {
   const params = useSearchParams()
   const { scope } = useSession()
   const id = (name) => (isId(params.get(name)) ? params.get(name) : undefined)
-  const [first, last] = monthRange(today())
+  const [first, last] = startRange(today())
   const [from, to] = [params.get('dari'), params.get('sampai')]
   const valid = isDate(from) && isDate(to) && from <= to
   const filter = {
@@ -38,7 +38,7 @@ export function useReportFilter() {
 export const useReportChoices = () =>
   useQuery(async () => {
     const [divisions, programs] = await Promise.all([
-      supabase.from('divisi').select('id, nama, unit(id, nama)').order('nama'),
+      supabase.from('divisi').select('id, nama, unit(id, nama, pembukuan_terpisah)').order('nama'),
       supabase.from('program').select('id, nama, id_divisi, id_unit').order('nama'),
     ])
     return { data: { divisions: divisions.data, programs: programs.data }, error: divisions.error ?? programs.error }

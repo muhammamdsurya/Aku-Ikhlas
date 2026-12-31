@@ -46,7 +46,7 @@ export default function Board() {
               <header className="pattern flex items-center gap-4 p-5 text-white">
                 <Image src="/lambang.png" alt="" width={56} height={56} className="rounded-kartu" />
                 <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">Laporan kas masjid</h2>
+                  <h2 className="text-lg font-semibold">Laporan keuangan</h2>
                   <p className="text-sm break-words text-white/85">
                     {owner} · {formatMonth(month)}
                   </p>
@@ -65,7 +65,7 @@ export default function Board() {
               </div>
             </article>
             <Notice>{error}</Notice>
-            <Button busy={busy} disabled={!divisions.data} onClick={() => run(() => shareBoardPdf({ name: `Laporan kas ${month.slice(0, 7)}`, month: formatMonth(month), owner, board: b, user }))}>
+            <Button busy={busy} disabled={!divisions.data} onClick={() => run(() => shareBoardPdf({ name: `Laporan keuangan ${month.slice(0, 7)}`, month: formatMonth(month), owner, board: b, user }))}>
               <Share2 className="size-5" aria-hidden="true" />
               Bagikan PDF
             </Button>

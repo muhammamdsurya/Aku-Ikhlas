@@ -70,8 +70,8 @@ export function pdfHeading(doc, text, y) {
 
 export const pdfFile = (doc, name) => new File([doc.output('blob')], name, { type: 'application/pdf' })
 
-/** Table in the house style. `right` lists the columns with amounts. Returns the height below it. */
-export async function pdfTable(doc, y, { head, body, foot, right = [] }) {
+/** Table in the house style. `right` lists the columns with amounts, `strong` the bold rows. Returns the height below it. */
+export async function pdfTable(doc, y, { head, body, foot, right = [], strong = [] }) {
   const { default: autoTable } = await import('jspdf-autotable')
   const align = (cells) => cells.map((content, i) => ({ content: content ?? '', styles: right.includes(i) ? { halign: 'right' } : {} }))
   autoTable(doc, {
@@ -86,6 +86,9 @@ export async function pdfTable(doc, y, { head, body, foot, right = [] }) {
     headStyles: { fillColor: TEAL, textColor: 255 },
     footStyles: { fillColor: [204, 251, 241], textColor: TEAL },
     alternateRowStyles: { fillColor: [249, 250, 251] },
+    didParseCell: ({ section, row, cell }) => {
+      if (section === 'body' && strong.includes(row.index)) cell.styles.fontStyle = 'bold'
+    },
   })
   return doc.lastAutoTable.finalY + 6
 }

@@ -96,7 +96,7 @@ test('FR-7.2 FR-7.3 sign-in, failed sign-in and export can be searched by pengaw
   const entries = page.getByRole('main').getByRole('listitem')
   await expect(entries).toHaveCount(2)
   await expect(entries.nth(0)).toContainText('Ekspor')
-  await expect(entries.nth(0)).toContainText('Laporan kas')
+  await expect(entries.nth(0)).toContainText('Laporan keuangan')
   await expect(entries.nth(1)).toContainText('Masuk')
 
   await page.getByLabel('Pengguna').selectOption('')
